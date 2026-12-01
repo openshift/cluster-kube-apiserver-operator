@@ -25,7 +25,7 @@ import (
 	securityvnformers "github.com/openshift/client-go/security/informers/externalversions"
 	"github.com/openshift/cluster-kube-apiserver-operator/bindata"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/boundsatokensignercontroller"
-	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/certrotationcontroller"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/certlifecyclecontroller"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/certrotationtimeupgradeablecontroller"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/configmetrics"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/configobservation/apienablement"
@@ -401,12 +401,14 @@ func RunOperator(ctx context.Context, controllerContext *controllercmd.Controlle
 		controllerContext.Clock,
 	).WithDegradedInertia(newDegradedInertia())
 
-	certRotationController, err := certrotationcontroller.NewCertRotationController(
+	// The ConfigurablePKI feature gate selects today's CertRotationController
+	// or the certlifecycle controllers; never both.
+	certRotationController, certLifecycleControllers, staleCertConditions, err := certlifecyclecontroller.ControllersForOperator(
 		kubeClient,
 		operatorClient,
 		configInformers,
 		kubeInformersForNamespaces,
-		controllerContext.EventRecorder.WithComponentSuffix("cert-rotation-controller"),
+		controllerContext.EventRecorder,
 		featureGates,
 	)
 	if err != nil {
@@ -509,7 +511,7 @@ func RunOperator(ctx context.Context, controllerContext *controllercmd.Controlle
 
 	staleConditionsController := staleconditions.NewRemoveStaleConditionsController(
 		"kube-apiserver",
-		[]string{
+		append([]string{
 			// the static pod operator used to directly set these. this removes those conditions since the static pod operator was updated.
 			// these can be removed in 4.5
 			"Available", "Progressing",
@@ -519,6 +521,9 @@ func RunOperator(ctx context.Context, controllerContext *controllercmd.Controlle
 			"CRDConversionWebhookConfigurationDegraded",
 			"VirtualResourceAdmissionDegraded",
 		},
+			// the conditions of whichever certificate controllers the ConfigurablePKI feature gate turned off
+			staleCertConditions...,
+		),
 		operatorClient,
 		controllerContext.EventRecorder,
 	)
@@ -590,7 +595,12 @@ func RunOperator(ctx context.Context, controllerContext *controllercmd.Controlle
 	go nodeKubeconfigController.Run(ctx, 1)
 	go configObserver.Run(ctx, 1)
 	go clusterOperatorStatus.Run(ctx, 1)
-	go certRotationController.Run(ctx, 1)
+	if certRotationController != nil {
+		go certRotationController.Run(ctx, 1)
+	}
+	for _, c := range certLifecycleControllers {
+		go c.Run(ctx, 1)
+	}
 	go encryptionControllers.Run(ctx, 1)
 	go certRotationTimeUpgradeableController.Run(ctx, 1)
 	go terminationObserver.Run(ctx, 1)
