@@ -29,7 +29,8 @@ import (
 // next. Exactly one of legacy and next is non-nil. staleConditions are the
 // condition types written by the controllers that are not running, for the
 // operator's stale conditions controller to remove: the CertRotation_*
-// conditions when next runs, the certlifecycle conditions when legacy runs.
+// conditions when next runs, the certlifecycle conditions of both the
+// operator and the recovery process when legacy runs.
 // recorder is the operator's event recorder; each set of controllers adds its
 // own component suffix.
 func ControllersForOperator(
@@ -52,10 +53,67 @@ func ControllersForOperator(
 		if err != nil {
 			return nil, nil, nil, err
 		}
-		return legacy, nil, certlifecycleConditionTypes(), nil
+		return legacy, nil, append(certlifecycleConditionTypes(Routine), certlifecycleConditionTypes(Recovery)...), nil
 	}
 
-	// Registering the PKI informer here lets the operator's later Start of
+	next, err := newCertlifecycleControllers(Routine, "certlifecycle", kubeClient, operatorClient, configInformers, kubeInformersForNamespaces, recorder, fg)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return nil, next, certRotationConditionTypes(), nil
+}
+
+// ControllersForRecovery returns the certificate controllers the recovery
+// process (the cert-regeneration-controller) runs. With the ConfigurablePKI
+// feature gate off (or no feature gates) it returns today's
+// CertRotationController in only-when-expired mode as legacy; with the gate
+// on it returns one Recovery certlifecycle controller per root, trust bundle
+// and leaf as next. Exactly one of legacy and next is non-nil. recorder is
+// the process's event recorder; each set of controllers adds its own
+// component suffix.
+func ControllersForRecovery(
+	kubeClient kubernetes.Interface,
+	operatorClient v1helpers.StaticPodOperatorClient,
+	configInformers configv1informers.SharedInformerFactory,
+	kubeInformersForNamespaces v1helpers.KubeInformersForNamespaces,
+	recorder events.Recorder,
+	fg featuregates.FeatureGate,
+) (*certrotationcontroller.CertRotationController, []factory.Controller, error) {
+	if fg == nil || !fg.Enabled(features.FeatureGateConfigurablePKI) {
+		legacy, err := certrotationcontroller.NewCertRotationControllerOnlyWhenExpired(
+			kubeClient,
+			operatorClient,
+			configInformers,
+			kubeInformersForNamespaces,
+			recorder,
+			fg,
+		)
+		if err != nil {
+			return nil, nil, err
+		}
+		return legacy, nil, nil
+	}
+	next, err := newCertlifecycleControllers(Recovery, "certlifecycle-recovery", kubeClient, operatorClient, configInformers, kubeInformersForNamespaces, recorder, fg)
+	if err != nil {
+		return nil, nil, err
+	}
+	return nil, next, nil
+}
+
+// newCertlifecycleControllers builds the certlifecycle controllers of mode
+// over the cluster PKI profile, with the serving hostnames read from the
+// cluster Network and Infrastructure.
+func newCertlifecycleControllers(
+	mode Mode,
+	recorderSuffix string,
+	kubeClient kubernetes.Interface,
+	operatorClient v1helpers.StaticPodOperatorClient,
+	configInformers configv1informers.SharedInformerFactory,
+	kubeInformersForNamespaces v1helpers.KubeInformersForNamespaces,
+	recorder events.Recorder,
+	fg featuregates.FeatureGate,
+) ([]factory.Controller, error) {
+	// Registering the PKI informer here lets the caller's later Start of
 	// the config informer factory run it. Every certificate re-plans when
 	// the cluster PKI resource changes.
 	pkiInformer := configInformers.Config().V1alpha1().PKIs()
@@ -68,19 +126,16 @@ func ControllersForOperator(
 		Client:    kubeClient,
 		Informers: kubeInformersForNamespaces,
 		Clock:     clock.RealClock{},
-		Recorder:  recorder.WithComponentSuffix("certlifecycle"),
+		Recorder:  recorder.WithComponentSuffix(recorderSuffix),
 		Reporter:  controller.NewStaticPodConditionReporter(operatorClient),
 	}
-	next, err := newRoutineControllers(keys, configInformers, deps, operatorClient, fg)
-	if err != nil {
-		return nil, nil, nil, err
-	}
-	return nil, next, certRotationConditionTypes(), nil
+	return newControllers(mode, keys, configInformers, deps, operatorClient, fg)
 }
 
-// newRoutineControllers builds the Routine certlifecycle controllers with
-// the serving hostnames read from the cluster Network and Infrastructure.
-func newRoutineControllers(
+// newControllers builds the certlifecycle controllers of mode with the
+// serving hostnames read from the cluster Network and Infrastructure.
+func newControllers(
+	mode Mode,
 	keys func(profileName string) certlifecycle.KeySource,
 	configInformers configv1informers.SharedInformerFactory,
 	deps controller.Dependencies,
@@ -88,25 +143,25 @@ func newRoutineControllers(
 	fg featuregates.FeatureGate,
 ) ([]factory.Controller, error) {
 	hostnames := NewHostnames(configInformers.Config().V1().Networks(), configInformers.Config().V1().Infrastructures())
-	set := Specs(Routine, certrotationcontroller.RotationDurations(fg), keys, hostnames)
+	set := Specs(mode, certrotationcontroller.RotationDurations(fg), keys, hostnames)
 	tgtConfigMaps := deps.Informers.InformersFor(operatorclient.TargetNamespace)
 	if tgtConfigMaps == nil {
 		return nil, fmt.Errorf("no informers for namespace %q", operatorclient.TargetNamespace)
 	}
-	return NewControllers(Routine, set, deps, operatorClient, tgtConfigMaps.Core().V1().ConfigMaps())
+	return NewControllers(mode, set, deps, operatorClient, tgtConfigMaps.Core().V1().ConfigMaps())
 }
 
-// declaredSpecs returns the Routine spec set for its names only.
-func declaredSpecs() SpecSet {
+// declaredSpecs returns the spec set of mode for its names only.
+func declaredSpecs(mode Mode) SpecSet {
 	noKeys := func(string) certlifecycle.KeySource { return nil }
-	return Specs(Routine, certrotationcontroller.RotationDurations(nil), noKeys, Hostnames{})
+	return Specs(mode, certrotationcontroller.RotationDurations(nil), noKeys, Hostnames{})
 }
 
 // certlifecycleConditionTypes returns the <Name>Degraded condition types the
-// Routine certlifecycle controllers write, one per root, trust bundle and
-// leaf.
-func certlifecycleConditionTypes() []string {
-	set := declaredSpecs()
+// certlifecycle controllers of mode write, one per root, trust bundle and
+// leaf. Recovery names carry a Recovery suffix.
+func certlifecycleConditionTypes(mode Mode) []string {
+	set := declaredSpecs(mode)
 	out := make([]string, 0, len(set.Roots)+len(set.Bundles)+len(set.Leaves))
 	for _, c := range set.Roots {
 		out = append(out, c.Name+"Degraded")
@@ -124,7 +179,7 @@ func certlifecycleConditionTypes() []string {
 // types today's CertRotationController writes. Its controllers are named
 // after the leaves they rotate.
 func certRotationConditionTypes() []string {
-	set := declaredSpecs()
+	set := declaredSpecs(Routine)
 	out := make([]string, 0, len(set.Leaves))
 	for _, c := range set.Leaves {
 		out = append(out, fmt.Sprintf(condition.CertRotationDegradedConditionTypeFmt, c.Name))

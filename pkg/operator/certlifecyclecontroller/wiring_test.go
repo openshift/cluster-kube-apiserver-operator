@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rsa"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -72,6 +73,81 @@ func routineConditionTypes() []string {
 	return out
 }
 
+// recoveryConditionTypes are the conditions the Recovery certlifecycle
+// controllers write, one per root, trust bundle and leaf.
+func recoveryConditionTypes() []string {
+	set := Specs(Recovery, testDurations(), newFakeKeys, testHostnames())
+	var out []string
+	for _, c := range set.Roots {
+		out = append(out, c.Name+"Degraded")
+	}
+	for _, b := range set.Bundles {
+		out = append(out, b.Name+"Degraded")
+	}
+	for _, c := range set.Leaves {
+		out = append(out, c.Name+"Degraded")
+	}
+	return out
+}
+
+func TestControllersForRecovery(t *testing.T) {
+	testCases := []struct {
+		name       string
+		gate       featuregates.FeatureGate
+		wantLegacy bool
+		wantNext   int
+	}{
+		{
+			name:       "gate off runs today's only-when-expired controller",
+			gate:       testFeatureGate(false),
+			wantLegacy: true,
+			wantNext:   0,
+		},
+		{
+			name:       "no feature gates runs today's only-when-expired controller",
+			gate:       nil,
+			wantLegacy: true,
+			wantNext:   0,
+		},
+		{
+			name:       "gate on runs the recovery certlifecycle controllers",
+			gate:       testFeatureGate(true),
+			wantLegacy: false,
+			wantNext:   28,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			kubeClient := fake.NewClientset()
+			configInformers := configinformers.NewSharedInformerFactory(configfake.NewClientset(), 0)
+			kubeInformers := v1helpers.NewKubeInformersForNamespaces(kubeClient, op, tgt, ocm)
+			recorder := events.NewInMemoryRecorder("test", clocktesting.NewFakePassiveClock(time.Now()))
+
+			legacy, next, err := ControllersForRecovery(kubeClient, newTestOperatorClient(1, "master-0"), configInformers, kubeInformers, recorder, tc.gate)
+			if err != nil {
+				t.Fatalf("ControllersForRecovery: %v", err)
+			}
+			if got := legacy != nil; got != tc.wantLegacy {
+				t.Errorf("legacy controller: expected present=%v, got %v", tc.wantLegacy, got)
+			}
+			if len(next) != tc.wantNext {
+				t.Fatalf("expected %d certlifecycle controllers, got %d", tc.wantNext, len(next))
+			}
+			names := sets.New[string]()
+			for _, c := range next {
+				names.Insert(c.Name())
+				if !strings.HasSuffix(c.Name(), "RecoveryCertificate") && !strings.HasSuffix(c.Name(), "RecoveryTrustBundle") {
+					t.Errorf("controller %s: name does not end in RecoveryCertificate or RecoveryTrustBundle", c.Name())
+				}
+			}
+			if names.Len() != len(next) {
+				t.Errorf("controller names are not unique: %v", sets.List(names))
+			}
+		})
+	}
+}
+
 func TestControllersForOperator(t *testing.T) {
 	testCases := []struct {
 		name                string
@@ -85,14 +161,14 @@ func TestControllersForOperator(t *testing.T) {
 			gate:                testFeatureGate(false),
 			wantLegacy:          true,
 			wantNext:            0,
-			wantStaleConditions: routineConditionTypes(),
+			wantStaleConditions: append(routineConditionTypes(), recoveryConditionTypes()...),
 		},
 		{
 			name:                "no feature gates runs today's controller",
 			gate:                nil,
 			wantLegacy:          true,
 			wantNext:            0,
-			wantStaleConditions: routineConditionTypes(),
+			wantStaleConditions: append(routineConditionTypes(), recoveryConditionTypes()...),
 		},
 		{
 			name:                "gate on runs the certlifecycle controllers and cleans up today's conditions",
@@ -128,6 +204,9 @@ func TestControllersForOperator(t *testing.T) {
 			}
 			if tc.wantLegacy && !sets.New(staleConditions...).Has("KubeSchedulerClientDegraded") {
 				t.Errorf("stale conditions should contain KubeSchedulerClientDegraded, got %v", staleConditions)
+			}
+			if tc.wantLegacy && !sets.New(staleConditions...).Has("KubeSchedulerClientRecoveryDegraded") {
+				t.Errorf("stale conditions should contain KubeSchedulerClientRecoveryDegraded, got %v", staleConditions)
 			}
 			if !tc.wantLegacy && !sets.New(staleConditions...).Has("CertRotation_KubeSchedulerClient_Degraded") {
 				t.Errorf("stale conditions should contain CertRotation_KubeSchedulerClient_Degraded, got %v", staleConditions)
@@ -303,9 +382,9 @@ func (c legacyCluster) flipGate(t *testing.T, provider pki.PKIProfileProvider) [
 		Recorder:  c.recorder,
 		Reporter:  controller.NewStaticPodConditionReporter(c.operatorClient),
 	}
-	next, err := newRoutineControllers(keys, c.configInformers, deps, c.operatorClient, c.gateOff)
+	next, err := newControllers(Routine, keys, c.configInformers, deps, c.operatorClient, c.gateOff)
 	if err != nil {
-		t.Fatalf("newRoutineControllers: %v", err)
+		t.Fatalf("newControllers: %v", err)
 	}
 	if len(next) != 28 {
 		t.Fatalf("expected 28 certlifecycle controllers, got %d", len(next))

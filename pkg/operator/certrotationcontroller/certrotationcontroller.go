@@ -14,7 +14,6 @@ import (
 	"k8s.io/client-go/util/workqueue"
 	"k8s.io/klog/v2"
 
-	features "github.com/openshift/api/features"
 	configinformers "github.com/openshift/client-go/config/informers/externalversions"
 	configlisterv1 "github.com/openshift/client-go/config/listers/config/v1"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
@@ -126,11 +125,9 @@ func newCertRotationController(
 	devRotationExceptionTenMonth := d.DevTenMonth
 	klog.Infof("Setting rotation durations: month %v, devYear %v, devTenMonth %v", monthPeriod, devRotationExceptionYear, devRotationExceptionTenMonth)
 
+	// The ConfigurablePKI feature gate selects the certlifecycle controllers
+	// instead of this controller, so no PKI profile is ever configured here.
 	var pkiProvider pki.PKIProfileProvider
-	if featureGates != nil && featureGates.Enabled(features.FeatureGateConfigurablePKI) {
-		ret.cachesToSync = append(ret.cachesToSync, configInformer.Config().V1alpha1().PKIs().Informer().HasSynced)
-		pkiProvider = pki.NewClusterPKIProfileProvider(configInformer.Config().V1alpha1().PKIs().Lister())
-	}
 
 	certRotator := certrotation.NewCertRotationController(
 		"AggregatorProxyClientCert",

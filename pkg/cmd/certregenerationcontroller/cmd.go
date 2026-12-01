@@ -21,7 +21,7 @@ import (
 	"github.com/openshift/library-go/pkg/operator/v1helpers"
 
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator"
-	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/certrotationcontroller"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/certlifecyclecontroller"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/version"
 )
@@ -131,7 +131,10 @@ func (o *Options) Run(ctx context.Context, clock clock.Clock) error {
 		return fmt.Errorf("timed out waiting for FeatureGate detection")
 	}
 
-	kubeAPIServerCertRotationController, err := certrotationcontroller.NewCertRotationControllerOnlyWhenExpired(
+	// The ConfigurablePKI feature gate selects today's only-when-expired
+	// CertRotationController or the Recovery certlifecycle controllers;
+	// never both.
+	kubeAPIServerCertRotationController, certLifecycleControllers, err := certlifecyclecontroller.ControllersForRecovery(
 		kubeClient,
 		operatorClient,
 		configInformers,
@@ -160,9 +163,14 @@ func (o *Options) Run(ctx context.Context, clock clock.Clock) error {
 	// FIXME: These are missing a wait group to track goroutines and handle graceful termination
 	// (@deads2k wants time to think it through)
 
-	go func() {
-		kubeAPIServerCertRotationController.Run(ctx, 1)
-	}()
+	if kubeAPIServerCertRotationController != nil {
+		go func() {
+			kubeAPIServerCertRotationController.Run(ctx, 1)
+		}()
+	}
+	for _, c := range certLifecycleControllers {
+		go c.Run(ctx, 1)
+	}
 
 	go func() {
 		caBundleController.Run(ctx)
