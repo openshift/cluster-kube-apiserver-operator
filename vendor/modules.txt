@@ -462,6 +462,7 @@ github.com/openshift/library-go/pkg/image/reference
 github.com/openshift/library-go/pkg/network
 github.com/openshift/library-go/pkg/operator/apiserver/audit
 github.com/openshift/library-go/pkg/operator/apiserver/controller/auditpolicy
+github.com/openshift/library-go/pkg/operator/certlifecycle
 github.com/openshift/library-go/pkg/operator/certrotation
 github.com/openshift/library-go/pkg/operator/condition
 github.com/openshift/library-go/pkg/operator/configobserver
