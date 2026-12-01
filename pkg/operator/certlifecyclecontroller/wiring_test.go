@@ -2,6 +2,7 @@ package certlifecyclecontroller
 
 import (
 	"context"
+	"crypto/rsa"
 	"fmt"
 	"testing"
 	"time"
@@ -138,13 +139,15 @@ func TestControllersForOperator(t *testing.T) {
 // legacyRSAProfile resolves every certificate type to the RSA 2048 keys
 // today's certrotation generates without a PKI profile.
 func legacyRSAProfile() *configv1alpha1.PKIProfile {
+	rsa2048 := configv1alpha1.KeyConfig{
+		Algorithm: configv1alpha1.KeyAlgorithmRSA,
+		RSA:       configv1alpha1.RSAKeyConfig{KeySize: 2048},
+	}
 	return &configv1alpha1.PKIProfile{
-		Defaults: configv1alpha1.DefaultCertificateConfig{
-			Key: configv1alpha1.KeyConfig{
-				Algorithm: configv1alpha1.KeyAlgorithmRSA,
-				RSA:       configv1alpha1.RSAKeyConfig{KeySize: 2048},
-			},
-		},
+		Defaults:            configv1alpha1.DefaultCertificateConfig{Key: rsa2048},
+		SignerCertificates:  configv1alpha1.CertificateConfig{Key: rsa2048},
+		ServingCertificates: configv1alpha1.CertificateConfig{Key: rsa2048},
+		ClientCertificates:  configv1alpha1.CertificateConfig{Key: rsa2048},
 	}
 }
 
@@ -206,34 +209,43 @@ func writes(actions []clienttesting.Action) []string {
 	return out
 }
 
-// TestAdoptionIsQuiet turns ConfigurablePKI on over the objects today's
-// CertRotationController wrote: the certlifecycle controllers must adopt all
-// 28 objects as they are, without reissuing or rewriting any of them.
-func TestAdoptionIsQuiet(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+// legacyCluster is a fake cluster holding the 28 objects today's
+// CertRotationController wrote.
+type legacyCluster struct {
+	kubeClient      *fake.Clientset
+	configInformers configinformers.SharedInformerFactory
+	kubeInformers   v1helpers.KubeInformersForNamespaces
+	operatorClient  v1helpers.StaticPodOperatorClient
+	recorder        events.Recorder
+	gateOff         featuregates.FeatureGate
+}
 
-	kubeClient := fake.NewClientset()
-	configClient := configfake.NewClientset(
-		clusterNetwork("172.30.0.0/16"),
-		clusterInfra("https://api.example.com:6443", "https://api-int.example.com:6443"),
-	)
-	configInformers := configinformers.NewSharedInformerFactory(configClient, 0)
-	kubeInformers := v1helpers.NewKubeInformersForNamespaces(kubeClient, op, tgt, ocm)
-	operatorClient := newTestOperatorClient(1, "master-0", "master-1", "master-2")
-	recorder := events.NewInMemoryRecorder("test", clocktesting.NewFakePassiveClock(time.Now()))
-	gateOff := testFeatureGate(false)
+// seedLegacyCluster runs today's controller, built the way the operator
+// builds it with the gate off (no PKI profile, so legacy RSA keys), until it
+// has written every object, and checks it is quiet on what it wrote.
+func seedLegacyCluster(t *testing.T) legacyCluster {
+	t.Helper()
+	ctx := t.Context()
+	c := legacyCluster{
+		kubeClient: fake.NewClientset(),
+		configInformers: configinformers.NewSharedInformerFactory(configfake.NewClientset(
+			clusterNetwork("172.30.0.0/16"),
+			clusterInfra("https://api.example.com:6443", "https://api-int.example.com:6443"),
+		), 0),
+		operatorClient: newTestOperatorClient(1, "master-0", "master-1", "master-2"),
+		recorder:       events.NewInMemoryRecorder("test", clocktesting.NewFakePassiveClock(time.Now())),
+		gateOff:        testFeatureGate(false),
+	}
+	c.kubeInformers = v1helpers.NewKubeInformersForNamespaces(c.kubeClient, op, tgt, ocm)
 
-	// Seed the cluster with today's controller, built the way the operator
-	// builds it with the gate off: no PKI profile, so legacy RSA keys.
-	legacy, _, _, err := ControllersForOperator(kubeClient, operatorClient, configInformers, kubeInformers, recorder, gateOff)
+	legacy, _, _, err := ControllersForOperator(c.kubeClient, c.operatorClient, c.configInformers, c.kubeInformers, c.recorder, c.gateOff)
 	if err != nil {
 		t.Fatalf("ControllersForOperator: %v", err)
 	}
 	if legacy == nil {
 		t.Fatal("expected today's controller with the gate off")
 	}
-	configInformers.Start(ctx.Done())
+	c.configInformers.Start(ctx.Done())
 	// WaitForReady syncs the dynamic serving hostnames from Network and
 	// Infrastructure, as the operator does before its first rotation.
 	legacy.WaitForReady(ctx.Done())
@@ -241,7 +253,7 @@ func TestAdoptionIsQuiet(t *testing.T) {
 	// Rotators that share a signer only see it once the listers do, so run
 	// until every rotator converges, refreshing the listers between runs.
 	for i := 0; ; i++ {
-		syncIndexers(t, kubeClient, kubeInformers)
+		syncIndexers(t, c.kubeClient, c.kubeInformers)
 		err := legacy.RunOnce()
 		if err == nil {
 			break
@@ -250,76 +262,81 @@ func TestAdoptionIsQuiet(t *testing.T) {
 			t.Fatalf("today's controller did not converge: %v", err)
 		}
 	}
-	syncIndexers(t, kubeClient, kubeInformers)
+	syncIndexers(t, c.kubeClient, c.kubeInformers)
 
 	routine := Specs(Routine, testDurations(), newFakeKeys, testHostnames())
-	for _, c := range append(append([]certlifecycle.Certificate(nil), routine.Roots...), routine.Leaves...) {
-		if _, err := kubeClient.CoreV1().Secrets(c.Secret.Namespace).Get(ctx, c.Secret.Name, metav1.GetOptions{}); err != nil {
-			t.Fatalf("today's controller did not write %s: %v", c.Name, err)
+	for _, cert := range append(append([]certlifecycle.Certificate(nil), routine.Roots...), routine.Leaves...) {
+		if _, err := c.kubeClient.CoreV1().Secrets(cert.Secret.Namespace).Get(ctx, cert.Secret.Name, metav1.GetOptions{}); err != nil {
+			t.Fatalf("today's controller did not write %s: %v", cert.Name, err)
 		}
 	}
 	for _, b := range routine.Bundles {
-		if _, err := kubeClient.CoreV1().ConfigMaps(b.ConfigMap.Namespace).Get(ctx, b.ConfigMap.Name, metav1.GetOptions{}); err != nil {
+		if _, err := c.kubeClient.CoreV1().ConfigMaps(b.ConfigMap.Namespace).Get(ctx, b.ConfigMap.Name, metav1.GetOptions{}); err != nil {
 			t.Fatalf("today's controller did not write %s: %v", b.Name, err)
 		}
 	}
 
-	// Today's controller is itself quiet on what it wrote, so any write below
+	// Today's controller is itself quiet on what it wrote, so any later write
 	// comes from the certlifecycle controllers.
-	kubeClient.ClearActions()
+	c.kubeClient.ClearActions()
 	if err := legacy.RunOnce(); err != nil {
 		t.Fatalf("RunOnce: %v", err)
 	}
-	if got := writes(kubeClient.Actions()); len(got) != 0 {
+	if got := writes(c.kubeClient.Actions()); len(got) != 0 {
 		t.Fatalf("today's controller rewrote its own objects: %v", got)
 	}
+	return c
+}
 
-	// Flip the gate: build the certlifecycle controllers over the same
-	// cluster with a profile equivalent to today's keys, a minute later.
-	provider := pki.NewStaticPKIProfileProvider(legacyRSAProfile())
+// flipGate builds the certlifecycle controllers over the cluster with the
+// given PKI provider and a clock a minute after the seeding, and syncs the
+// informers they need.
+func (c legacyCluster) flipGate(t *testing.T, provider pki.PKIProfileProvider) []factory.Controller {
+	t.Helper()
 	keys := func(profileName string) certlifecycle.KeySource {
 		return certlifecycle.ProfileKeys(provider, profileName)
 	}
 	deps := controller.Dependencies{
-		Client:    kubeClient,
-		Informers: kubeInformers,
+		Client:    c.kubeClient,
+		Informers: c.kubeInformers,
 		Clock:     clocktesting.NewFakePassiveClock(time.Now().Add(time.Minute)),
-		Recorder:  recorder,
-		Reporter:  controller.NewStaticPodConditionReporter(operatorClient),
+		Recorder:  c.recorder,
+		Reporter:  controller.NewStaticPodConditionReporter(c.operatorClient),
 	}
-	next, err := newRoutineControllers(keys, configInformers, deps, operatorClient, gateOff)
+	next, err := newRoutineControllers(keys, c.configInformers, deps, c.operatorClient, c.gateOff)
 	if err != nil {
 		t.Fatalf("newRoutineControllers: %v", err)
 	}
 	if len(next) != 28 {
 		t.Fatalf("expected 28 certlifecycle controllers, got %d", len(next))
 	}
-	configInformers.Start(ctx.Done())
-	for typ, synced := range configInformers.WaitForCacheSync(ctx.Done()) {
+	c.configInformers.Start(t.Context().Done())
+	for typ, synced := range c.configInformers.WaitForCacheSync(t.Context().Done()) {
 		if !synced {
 			t.Fatalf("informer for %v did not sync", typ)
 		}
 	}
+	return next
+}
 
-	kubeClient.ClearActions()
-	for _, c := range next {
-		if err := c.Sync(ctx, factory.NewSyncContext(c.Name(), recorder)); err != nil {
-			t.Errorf("%s: Sync: %v", c.Name(), err)
+// sync runs one sync of each controller.
+func (c legacyCluster) sync(t *testing.T, controllers ...factory.Controller) {
+	t.Helper()
+	for _, ctrl := range controllers {
+		if err := ctrl.Sync(t.Context(), factory.NewSyncContext(ctrl.Name(), c.recorder)); err != nil {
+			t.Errorf("%s: Sync: %v", ctrl.Name(), err)
 		}
 	}
-	if got := writes(kubeClient.Actions()); len(got) != 0 {
-		t.Errorf("adoption wrote %d objects, expected none:", len(got))
-		for _, w := range got {
-			t.Errorf("  %s", w)
-		}
-	}
+}
 
-	// Every object reports a healthy condition, none Degraded.
-	_, status, _, err := operatorClient.GetStaticPodOperatorState()
+// checkConditions fails unless every condition type is reported False.
+func (c legacyCluster) checkConditions(t *testing.T, types ...string) {
+	t.Helper()
+	_, status, _, err := c.operatorClient.GetStaticPodOperatorState()
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, typ := range routineConditionTypes() {
+	for _, typ := range types {
 		cond := v1helpers.FindOperatorCondition(status.Conditions, typ)
 		if cond == nil {
 			t.Errorf("condition %s was not reported", typ)
@@ -329,4 +346,90 @@ func TestAdoptionIsQuiet(t *testing.T) {
 			t.Errorf("condition %s: expected False, got %s: %s", typ, cond.Status, cond.Message)
 		}
 	}
+}
+
+// TestAdoptionIsQuiet turns ConfigurablePKI on over the objects today's
+// CertRotationController wrote: the certlifecycle controllers must adopt all
+// 28 objects as they are, without reissuing or rewriting any of them.
+func TestAdoptionIsQuiet(t *testing.T) {
+	testCases := []struct {
+		name     string
+		provider pki.PKIProfileProvider
+	}{
+		{
+			name:     "a profile with today's RSA 2048 keys",
+			provider: pki.NewStaticPKIProfileProvider(legacyRSAProfile()),
+		},
+		{
+			name:     "an unmanaged PKI profile",
+			provider: unmanagedAsLegacyProvider{inner: pki.NewStaticPKIProfileProvider(nil)},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			cluster := seedLegacyCluster(t)
+			next := cluster.flipGate(t, tc.provider)
+
+			cluster.kubeClient.ClearActions()
+			cluster.sync(t, next...)
+			if got := writes(cluster.kubeClient.Actions()); len(got) != 0 {
+				t.Errorf("adoption wrote %d objects, expected none:", len(got))
+				for _, w := range got {
+					t.Errorf("  %s", w)
+				}
+			}
+			cluster.checkConditions(t, routineConditionTypes()...)
+		})
+	}
+}
+
+// TestUnmanagedRecreatesDeletedSecret covers deleting a Secret to have it
+// regenerated, which works today under an unmanaged PKI profile: after the
+// gate flip, one sync recreates the deleted leaf instead of blocking.
+func TestUnmanagedRecreatesDeletedSecret(t *testing.T) {
+	cluster := seedLegacyCluster(t)
+	next := cluster.flipGate(t, unmanagedAsLegacyProvider{inner: pki.NewStaticPKIProfileProvider(nil)})
+	cluster.sync(t, next...)
+
+	leaf := findLeaf(t, Specs(Routine, testDurations(), newFakeKeys, testHostnames()), "KubeSchedulerClient")
+	var leafController factory.Controller
+	for _, c := range next {
+		if c.Name() == leaf.Name+"Certificate" {
+			leafController = c
+		}
+	}
+	if leafController == nil {
+		t.Fatalf("no controller for %s", leaf.Name)
+	}
+
+	secret, err := cluster.kubeClient.CoreV1().Secrets(leaf.Secret.Namespace).Get(t.Context(), leaf.Secret.Name, metav1.GetOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cluster.kubeClient.CoreV1().Secrets(leaf.Secret.Namespace).Delete(t.Context(), leaf.Secret.Name, metav1.DeleteOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	if err := cluster.kubeInformers.InformersFor(leaf.Secret.Namespace).Core().V1().Secrets().Informer().GetIndexer().Delete(secret); err != nil {
+		t.Fatal(err)
+	}
+
+	cluster.kubeClient.ClearActions()
+	cluster.sync(t, leafController)
+	want := fmt.Sprintf("create secrets %s/%s", leaf.Secret.Namespace, leaf.Secret.Name)
+	if got := writes(cluster.kubeClient.Actions()); len(got) != 1 || got[0] != want {
+		t.Errorf("expected only %q, got %v", want, got)
+	}
+	recreated, err := cluster.kubeClient.CoreV1().Secrets(leaf.Secret.Namespace).Get(t.Context(), leaf.Secret.Name, metav1.GetOptions{})
+	if err != nil {
+		t.Fatalf("the deleted Secret was not recreated: %v", err)
+	}
+	chain, err := certlifecycle.ParseChain(recreated.Data["tls.crt"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pub, ok := chain[0].PublicKey.(*rsa.PublicKey); !ok || pub.N.BitLen() != 2048 {
+		t.Errorf("expected the recreated certificate to have an RSA 2048 key, got %T", chain[0].PublicKey)
+	}
+	cluster.checkConditions(t, leaf.Name+"Degraded")
 }

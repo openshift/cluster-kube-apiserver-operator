@@ -60,7 +60,7 @@ func ControllersForOperator(
 	// the cluster PKI resource changes.
 	pkiInformer := configInformers.Config().V1alpha1().PKIs()
 	pkiSource := pkiInformer.Informer()
-	provider := pki.NewClusterPKIProfileProvider(pkiInformer.Lister())
+	provider := unmanagedAsLegacyProvider{inner: pki.NewClusterPKIProfileProvider(pkiInformer.Lister())}
 	keys := func(profileName string) certlifecycle.KeySource {
 		return certlifecycle.ProfileKeys(provider, profileName, pkiSource)
 	}
