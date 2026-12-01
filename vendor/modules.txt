@@ -463,6 +463,7 @@ github.com/openshift/library-go/pkg/network
 github.com/openshift/library-go/pkg/operator/apiserver/audit
 github.com/openshift/library-go/pkg/operator/apiserver/controller/auditpolicy
 github.com/openshift/library-go/pkg/operator/certlifecycle
+github.com/openshift/library-go/pkg/operator/certlifecycle/controller
 github.com/openshift/library-go/pkg/operator/certrotation
 github.com/openshift/library-go/pkg/operator/condition
 github.com/openshift/library-go/pkg/operator/configobserver
@@ -530,6 +531,7 @@ github.com/openshift/library-go/pkg/operator/staticpod/internal/fsutil
 github.com/openshift/library-go/pkg/operator/staticpod/prune
 github.com/openshift/library-go/pkg/operator/staticpod/startupmonitor
 github.com/openshift/library-go/pkg/operator/staticpod/startupmonitor/annotations
+github.com/openshift/library-go/pkg/operator/staticpod/trustgates
 github.com/openshift/library-go/pkg/operator/staticresourcecontroller
 github.com/openshift/library-go/pkg/operator/status
 github.com/openshift/library-go/pkg/operator/unsupportedconfigoverridescontroller
