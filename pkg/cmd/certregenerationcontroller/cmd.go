@@ -140,6 +140,7 @@ func (o *Options) Run(ctx context.Context, clock clock.Clock) error {
 		configInformers,
 		kubeAPIServerInformersForNamespaces,
 		o.controllerContext.EventRecorder,
+		clock,
 		featureGates,
 	)
 	if err != nil {

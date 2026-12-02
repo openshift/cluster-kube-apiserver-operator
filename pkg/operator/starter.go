@@ -409,6 +409,7 @@ func RunOperator(ctx context.Context, controllerContext *controllercmd.Controlle
 		configInformers,
 		kubeInformersForNamespaces,
 		controllerContext.EventRecorder,
+		controllerContext.Clock,
 		featureGates,
 	)
 	if err != nil {

@@ -32,13 +32,15 @@ import (
 // conditions when next runs, the certlifecycle conditions of both the
 // operator and the recovery process when legacy runs.
 // recorder is the operator's event recorder; each set of controllers adds its
-// own component suffix.
+// own component suffix. clk is the process clock the certlifecycle
+// controllers read; today's CertRotationController reads the wall clock.
 func ControllersForOperator(
 	kubeClient kubernetes.Interface,
 	operatorClient v1helpers.StaticPodOperatorClient,
 	configInformers configv1informers.SharedInformerFactory,
 	kubeInformersForNamespaces v1helpers.KubeInformersForNamespaces,
 	recorder events.Recorder,
+	clk clock.PassiveClock,
 	fg featuregates.FeatureGate,
 ) (*certrotationcontroller.CertRotationController, []factory.Controller, []string, error) {
 	if fg == nil || !fg.Enabled(features.FeatureGateConfigurablePKI) {
@@ -56,7 +58,7 @@ func ControllersForOperator(
 		return legacy, nil, append(certlifecycleConditionTypes(Routine), certlifecycleConditionTypes(Recovery)...), nil
 	}
 
-	next, err := newCertlifecycleControllers(Routine, "certlifecycle", kubeClient, operatorClient, configInformers, kubeInformersForNamespaces, recorder, fg)
+	next, err := newCertlifecycleControllers(Routine, "certlifecycle", kubeClient, operatorClient, configInformers, kubeInformersForNamespaces, recorder, clk, fg)
 	if err != nil {
 		return nil, nil, nil, err
 	}
@@ -70,13 +72,15 @@ func ControllersForOperator(
 // on it returns one Recovery certlifecycle controller per root, trust bundle
 // and leaf as next. Exactly one of legacy and next is non-nil. recorder is
 // the process's event recorder; each set of controllers adds its own
-// component suffix.
+// component suffix. clk is the process clock the certlifecycle controllers
+// read; today's CertRotationController reads the wall clock.
 func ControllersForRecovery(
 	kubeClient kubernetes.Interface,
 	operatorClient v1helpers.StaticPodOperatorClient,
 	configInformers configv1informers.SharedInformerFactory,
 	kubeInformersForNamespaces v1helpers.KubeInformersForNamespaces,
 	recorder events.Recorder,
+	clk clock.PassiveClock,
 	fg featuregates.FeatureGate,
 ) (*certrotationcontroller.CertRotationController, []factory.Controller, error) {
 	if fg == nil || !fg.Enabled(features.FeatureGateConfigurablePKI) {
@@ -93,7 +97,7 @@ func ControllersForRecovery(
 		}
 		return legacy, nil, nil
 	}
-	next, err := newCertlifecycleControllers(Recovery, "certlifecycle-recovery", kubeClient, operatorClient, configInformers, kubeInformersForNamespaces, recorder, fg)
+	next, err := newCertlifecycleControllers(Recovery, "certlifecycle-recovery", kubeClient, operatorClient, configInformers, kubeInformersForNamespaces, recorder, clk, fg)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -102,7 +106,7 @@ func ControllersForRecovery(
 
 // newCertlifecycleControllers builds the certlifecycle controllers of mode
 // over the cluster PKI profile, with the serving hostnames read from the
-// cluster Network and Infrastructure.
+// cluster Network and Infrastructure, reading time from clk.
 func newCertlifecycleControllers(
 	mode Mode,
 	recorderSuffix string,
@@ -111,6 +115,7 @@ func newCertlifecycleControllers(
 	configInformers configv1informers.SharedInformerFactory,
 	kubeInformersForNamespaces v1helpers.KubeInformersForNamespaces,
 	recorder events.Recorder,
+	clk clock.PassiveClock,
 	fg featuregates.FeatureGate,
 ) ([]factory.Controller, error) {
 	// Registering the PKI informer here lets the caller's later Start of
@@ -125,7 +130,7 @@ func newCertlifecycleControllers(
 	deps := controller.Dependencies{
 		Client:    kubeClient,
 		Informers: kubeInformersForNamespaces,
-		Clock:     clock.RealClock{},
+		Clock:     clk,
 		Recorder:  recorder.WithComponentSuffix(recorderSuffix),
 		Reporter:  controller.NewStaticPodConditionReporter(operatorClient),
 	}

@@ -125,9 +125,10 @@ func TestControllersForRecovery(t *testing.T) {
 			kubeClient := fake.NewClientset()
 			configInformers := configinformers.NewSharedInformerFactory(configfake.NewClientset(), 0)
 			kubeInformers := v1helpers.NewKubeInformersForNamespaces(kubeClient, op, tgt, ocm)
-			recorder := events.NewInMemoryRecorder("test", clocktesting.NewFakePassiveClock(time.Now()))
+			clk := clocktesting.NewFakePassiveClock(testEpoch)
+			recorder := events.NewInMemoryRecorder("test", clk)
 
-			legacy, next, err := ControllersForRecovery(kubeClient, newTestOperatorClient(1, "master-0"), configInformers, kubeInformers, recorder, tc.gate)
+			legacy, next, err := ControllersForRecovery(kubeClient, newTestOperatorClient(1, "master-0"), configInformers, kubeInformers, recorder, clk, tc.gate)
 			if err != nil {
 				t.Fatalf("ControllersForRecovery: %v", err)
 			}
@@ -187,9 +188,10 @@ func TestControllersForOperator(t *testing.T) {
 			kubeClient := fake.NewClientset()
 			configInformers := configinformers.NewSharedInformerFactory(configfake.NewClientset(), 0)
 			kubeInformers := v1helpers.NewKubeInformersForNamespaces(kubeClient, op, tgt, ocm)
-			recorder := events.NewInMemoryRecorder("test", clocktesting.NewFakePassiveClock(time.Now()))
+			clk := clocktesting.NewFakePassiveClock(testEpoch)
+			recorder := events.NewInMemoryRecorder("test", clk)
 
-			legacy, next, staleConditions, err := ControllersForOperator(kubeClient, newTestOperatorClient(1, "master-0"), configInformers, kubeInformers, recorder, tc.gate)
+			legacy, next, staleConditions, err := ControllersForOperator(kubeClient, newTestOperatorClient(1, "master-0"), configInformers, kubeInformers, recorder, clk, tc.gate)
 			if err != nil {
 				t.Fatalf("ControllersForOperator: %v", err)
 			}
@@ -298,8 +300,10 @@ type legacyCluster struct {
 	configInformers configinformers.SharedInformerFactory
 	kubeInformers   v1helpers.KubeInformersForNamespaces
 	operatorClient  v1helpers.StaticPodOperatorClient
-	recorder        events.Recorder
-	gateOff         featuregates.FeatureGate
+	// clock is based on the wall clock because today's controller reads it.
+	clock    *clocktesting.FakePassiveClock
+	recorder events.Recorder
+	gateOff  featuregates.FeatureGate
 }
 
 // newEmptyCluster returns a fake cluster with no Secrets or ConfigMaps.
@@ -311,9 +315,10 @@ func newEmptyCluster() legacyCluster {
 			clusterInfra("https://api.example.com:6443", "https://api-int.example.com:6443"),
 		), 0),
 		operatorClient: newTestOperatorClient(1, "master-0", "master-1", "master-2"),
-		recorder:       events.NewInMemoryRecorder("test", clocktesting.NewFakePassiveClock(time.Now())),
+		clock:          clocktesting.NewFakePassiveClock(time.Now()),
 		gateOff:        testFeatureGate(false),
 	}
+	c.recorder = events.NewInMemoryRecorder("test", c.clock)
 	c.kubeInformers = v1helpers.NewKubeInformersForNamespaces(c.kubeClient, op, tgt, ocm)
 	return c
 }
@@ -323,7 +328,7 @@ func newEmptyCluster() legacyCluster {
 // is ready to rotate.
 func (c legacyCluster) legacyController(t *testing.T) *certrotationcontroller.CertRotationController {
 	t.Helper()
-	legacy, _, _, err := ControllersForOperator(c.kubeClient, c.operatorClient, c.configInformers, c.kubeInformers, c.recorder, c.gateOff)
+	legacy, _, _, err := ControllersForOperator(c.kubeClient, c.operatorClient, c.configInformers, c.kubeInformers, c.recorder, c.clock, c.gateOff)
 	if err != nil {
 		t.Fatalf("ControllersForOperator: %v", err)
 	}

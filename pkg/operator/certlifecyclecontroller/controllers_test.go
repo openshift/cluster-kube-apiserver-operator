@@ -31,6 +31,10 @@ const (
 	clientGate   = "AnyOf(BridgeAvailable,TrustSettled)"
 )
 
+// testEpoch is a fixed, second-aligned time for tests that do not interoperate
+// with today's CertRotationController, which reads the wall clock.
+var testEpoch = time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
+
 // recordingReporter records every outcome reported per object name.
 type recordingReporter struct {
 	mu       sync.Mutex
@@ -164,7 +168,7 @@ func TestNewControllersGates(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			env := newTestEnv(t, time.Now())
+			env := newTestEnv(t, testEpoch)
 			operatorClient := newTestOperatorClient(1, "master-0")
 			tgtConfigMaps := env.informers.InformersFor(tgt).Core().V1().ConfigMaps()
 
@@ -230,7 +234,7 @@ func TestNewControllersGates(t *testing.T) {
 // customized before gating: GatedSpecs replaces only its gates, so the
 // customized triggers survive.
 func TestGatedSpecsKeepsServingPolicy(t *testing.T) {
-	env := newTestEnv(t, time.Now())
+	env := newTestEnv(t, testEpoch)
 	operatorClient := newTestOperatorClient(1, "master-0")
 	tgtConfigMaps := env.informers.InformersFor(tgt).Core().V1().ConfigMaps()
 
@@ -256,7 +260,7 @@ func TestGatedSpecsKeepsServingPolicy(t *testing.T) {
 }
 
 func TestNewControllersError(t *testing.T) {
-	env := newTestEnv(t, time.Now())
+	env := newTestEnv(t, testEpoch)
 	deps := env.deps
 	deps.Reporter = nil
 
@@ -343,7 +347,7 @@ func findLeaf(t *testing.T, set SpecSet, name string) certlifecycle.Certificate 
 // does not. The serving leaf must wait until either the revision rolls out or
 // the issuer carries a bridge consumers already trust.
 func TestServingLeafWaitsOnStuckRevision(t *testing.T) {
-	now := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
+	now := testEpoch
 	nodes := []string{"master-0", "master-1", "master-2"}
 
 	oldSigner := newTestCA(t, "service-network-signer-old", now.Add(-60*24*time.Hour))
