@@ -35,7 +35,7 @@ const (
 // with today's CertRotationController, which reads the wall clock.
 var testEpoch = time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
 
-// recordingReporter records every outcome reported per object name.
+// recordingReporter records every outcome reported per controller name.
 type recordingReporter struct {
 	mu       sync.Mutex
 	outcomes map[string][]controller.Outcome
@@ -45,17 +45,17 @@ func newRecordingReporter() *recordingReporter {
 	return &recordingReporter{outcomes: map[string][]controller.Outcome{}}
 }
 
-func (r *recordingReporter) Report(_ context.Context, name string, o controller.Outcome) error {
+func (r *recordingReporter) Report(_ context.Context, controllerName string, o controller.Outcome) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.outcomes[name] = append(r.outcomes[name], o)
+	r.outcomes[controllerName] = append(r.outcomes[controllerName], o)
 	return nil
 }
 
-func (r *recordingReporter) last(name string) (controller.Outcome, bool) {
+func (r *recordingReporter) last(controllerName string) (controller.Outcome, bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	got := r.outcomes[name]
+	got := r.outcomes[controllerName]
 	if len(got) == 0 {
 		return controller.Outcome{}, false
 	}
@@ -458,9 +458,9 @@ func TestServingLeafWaitsOnStuckRevision(t *testing.T) {
 			if err := c.Sync(ctx, factory.NewSyncContext(c.Name(), env.deps.Recorder)); err != nil {
 				t.Fatalf("Sync: %v", err)
 			}
-			outcome, ok := env.reporter.last(spec.Name)
+			outcome, ok := env.reporter.last(c.Name())
 			if !ok {
-				t.Fatalf("no outcome reported for %s", spec.Name)
+				t.Fatalf("no outcome reported for %s", c.Name())
 			}
 			if outcome.Degraded != nil {
 				t.Fatalf("expected no degraded outcome, got %v", outcome.Degraded)

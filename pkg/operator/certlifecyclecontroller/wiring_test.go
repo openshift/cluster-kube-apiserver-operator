@@ -65,13 +65,13 @@ func routineConditionTypes() []string {
 	set := Specs(Routine, testDurations(), newFakeKeys, testHostnames())
 	var out []string
 	for _, c := range set.Roots {
-		out = append(out, c.Name+"Degraded")
+		out = append(out, controller.CertificateConditionType(c))
 	}
 	for _, b := range set.Bundles {
-		out = append(out, b.Name+"Degraded")
+		out = append(out, controller.TrustBundleConditionType(b))
 	}
 	for _, c := range set.Leaves {
-		out = append(out, c.Name+"Degraded")
+		out = append(out, controller.CertificateConditionType(c))
 	}
 	return out
 }
@@ -82,13 +82,13 @@ func recoveryConditionTypes() []string {
 	set := Specs(Recovery, testDurations(), newFakeKeys, testHostnames())
 	var out []string
 	for _, c := range set.Roots {
-		out = append(out, c.Name+"Degraded")
+		out = append(out, controller.CertificateConditionType(c))
 	}
 	for _, b := range set.Bundles {
-		out = append(out, b.Name+"Degraded")
+		out = append(out, controller.TrustBundleConditionType(b))
 	}
 	for _, c := range set.Leaves {
-		out = append(out, c.Name+"Degraded")
+		out = append(out, controller.CertificateConditionType(c))
 	}
 	return out
 }
@@ -207,11 +207,11 @@ func TestControllersForOperator(t *testing.T) {
 			if !sets.New(staleConditions...).Equal(sets.New(tc.wantStaleConditions...)) || len(staleConditions) != len(tc.wantStaleConditions) {
 				t.Errorf("stale conditions: expected %v, got %v", tc.wantStaleConditions, staleConditions)
 			}
-			if tc.wantLegacy && !sets.New(staleConditions...).Has("KubeSchedulerClientDegraded") {
-				t.Errorf("stale conditions should contain KubeSchedulerClientDegraded, got %v", staleConditions)
+			if tc.wantLegacy && !sets.New(staleConditions...).Has("KubeSchedulerClientCertificateDegraded") {
+				t.Errorf("stale conditions should contain KubeSchedulerClientCertificateDegraded, got %v", staleConditions)
 			}
-			if tc.wantLegacy && !sets.New(staleConditions...).Has("KubeSchedulerClientRecoveryDegraded") {
-				t.Errorf("stale conditions should contain KubeSchedulerClientRecoveryDegraded, got %v", staleConditions)
+			if tc.wantLegacy && !sets.New(staleConditions...).Has("KubeSchedulerClientRecoveryCertificateDegraded") {
+				t.Errorf("stale conditions should contain KubeSchedulerClientRecoveryCertificateDegraded, got %v", staleConditions)
 			}
 			if !tc.wantLegacy && !sets.New(staleConditions...).Has("CertRotation_KubeSchedulerClient_Degraded") {
 				t.Errorf("stale conditions should contain CertRotation_KubeSchedulerClient_Degraded, got %v", staleConditions)
@@ -575,7 +575,7 @@ func TestUnmanagedRecreatesDeletedSecret(t *testing.T) {
 	if pub, ok := chain[0].PublicKey.(*rsa.PublicKey); !ok || pub.N.BitLen() != 2048 {
 		t.Errorf("expected the recreated certificate to have an RSA 2048 key, got %T", chain[0].PublicKey)
 	}
-	cluster.checkConditions(t, leaf.Name+"Degraded")
+	cluster.checkConditions(t, controller.CertificateConditionType(leaf))
 }
 
 // TestRecoveryIsQuiet runs the recovery certlifecycle controllers over the
@@ -824,9 +824,9 @@ func TestEmptyHostnameSourceBlocksOnlyIssuance(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			cond := v1helpers.FindOperatorCondition(status.Conditions, leaf.Name+"Degraded")
+			cond := v1helpers.FindOperatorCondition(status.Conditions, controller.CertificateConditionType(leaf))
 			if cond == nil {
-				t.Fatalf("condition %sDegraded was not reported", leaf.Name)
+				t.Fatalf("condition %s was not reported", controller.CertificateConditionType(leaf))
 			}
 			if cond.Status != tc.expectedStatus {
 				t.Errorf("condition %s: expected %s, got %s: %s", cond.Type, tc.expectedStatus, cond.Status, cond.Message)

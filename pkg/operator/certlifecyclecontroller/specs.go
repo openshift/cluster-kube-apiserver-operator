@@ -18,8 +18,10 @@ const (
 	// Routine specs rotate certificates on schedule. Rollout gates are
 	// added by the code that starts the controllers.
 	Routine Mode = iota
-	// Recovery specs only replace unusable certificates, never write the
-	// operator's conditions, and carry a Recovery name suffix.
+	// Recovery specs only replace unusable certificates and carry a
+	// Recovery name suffix. Their controllers write their own conditions,
+	// <Name>RecoveryCertificateDegraded and <Name>RecoveryTrustBundleDegraded,
+	// apart from the routine controllers'.
 	Recovery
 )
 

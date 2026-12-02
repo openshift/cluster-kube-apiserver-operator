@@ -162,32 +162,50 @@ func declaredSpecs(mode Mode) SpecSet {
 	return Specs(mode, certrotationcontroller.RotationDurations(nil), noKeys, Hostnames{})
 }
 
-// certlifecycleConditionTypes returns the <Name>Degraded condition types the
-// certlifecycle controllers of mode write, one per root, trust bundle and
-// leaf. Recovery names carry a Recovery suffix.
+// certlifecycleConditionTypes returns the condition types the certlifecycle
+// controllers of mode write, one per root, trust bundle and leaf:
+// <Name>CertificateDegraded and <Name>TrustBundleDegraded. Recovery names
+// carry a Recovery suffix.
 func certlifecycleConditionTypes(mode Mode) []string {
 	set := declaredSpecs(mode)
 	out := make([]string, 0, len(set.Roots)+len(set.Bundles)+len(set.Leaves))
 	for _, c := range set.Roots {
-		out = append(out, c.Name+"Degraded")
+		out = append(out, controller.CertificateConditionType(c))
 	}
 	for _, b := range set.Bundles {
-		out = append(out, b.Name+"Degraded")
+		out = append(out, controller.TrustBundleConditionType(b))
 	}
 	for _, c := range set.Leaves {
-		out = append(out, c.Name+"Degraded")
+		out = append(out, controller.CertificateConditionType(c))
 	}
 	return out
 }
 
+// certRotationControllerNames are the names today's CertRotationController
+// gives its controllers, one per leaf it rotates (see
+// certrotationcontroller.newCertRotationController). They are kept apart
+// from the certlifecycle spec names, which are free to change.
+var certRotationControllerNames = []string{
+	"AggregatorProxyClientCert",
+	"KubeAPIServerToKubeletClientCert",
+	"LocalhostServing",
+	"ServiceNetworkServing",
+	"ExternalLoadBalancerServing",
+	"InternalLoadBalancerServing",
+	"LocalhostRecoveryServing",
+	"KubeControllerManagerClient",
+	"KubeSchedulerClient",
+	"ControlPlaneNodeAdminClient",
+	"CheckEndpointsClient",
+	"NodeSystemAdminClient",
+}
+
 // certRotationConditionTypes returns the CertRotation_<Name>_Degraded condition
-// types today's CertRotationController writes. Its controllers are named
-// after the leaves they rotate.
+// types today's CertRotationController writes.
 func certRotationConditionTypes() []string {
-	set := declaredSpecs(Routine)
-	out := make([]string, 0, len(set.Leaves))
-	for _, c := range set.Leaves {
-		out = append(out, fmt.Sprintf(condition.CertRotationDegradedConditionTypeFmt, c.Name))
+	out := make([]string, 0, len(certRotationControllerNames))
+	for _, name := range certRotationControllerNames {
+		out = append(out, fmt.Sprintf(condition.CertRotationDegradedConditionTypeFmt, name))
 	}
 	return out
 }
