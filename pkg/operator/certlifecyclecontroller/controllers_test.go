@@ -280,7 +280,7 @@ func (p256Keys) Resolve(pki.CertificateType) (crypto.KeyPairGenerator, error) {
 }
 
 func at(t time.Time) crypto.CertificateOption {
-	return crypto.WithNow(func() time.Time { return t })
+	return crypto.WithNow(t)
 }
 
 func newTestCA(t *testing.T, name string, notBefore time.Time) *crypto.CA {

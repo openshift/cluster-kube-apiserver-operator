@@ -140,13 +140,15 @@ func (c *certificateController) sync(ctx context.Context, syncCtx factory.SyncCo
 // reconcile observes, plans and applies once. A non-nil error requeues the
 // sync; the Outcome is what to report.
 func (c *certificateController) reconcile(ctx context.Context, syncCtx factory.SyncContext) (Outcome, error) {
-	now := c.deps.Clock.Now()
 	recorder := syncCtx.Recorder()
 
 	obs, err := c.observe(ctx)
 	if err != nil {
 		return Outcome{Degraded: err}, err
 	}
+	// Read the clock after observing, so every object judged was observed at
+	// or before now.
+	now := c.deps.Clock.Now()
 	plan := certlifecycle.PlanCertificate(c.spec, obs, now)
 
 	waiting, problem := "", ""
@@ -176,19 +178,32 @@ func (c *certificateController) reconcile(ctx context.Context, syncCtx factory.S
 
 	case certlifecycle.ActionWait:
 		if waitingChanged {
-			recorder.Eventf("CertificateWaiting", "Certificate %s should be reissued (%s) but is waiting: %s",
-				c.secretName(), strings.Join(plan.Reasons, "; "), waiting)
+			if len(plan.Reasons) == 0 {
+				// Nothing asked for a reissue: the certificate is only waiting.
+				recorder.Eventf("CertificateWaiting", "Certificate %s is waiting: %s", c.secretName(), waiting)
+			} else {
+				recorder.Eventf("CertificateWaiting", "Certificate %s should be reissued (%s) but is waiting: %s",
+					c.secretName(), strings.Join(plan.Reasons, "; "), waiting)
+			}
 		}
-		if !plan.RecheckAt.IsZero() {
-			syncCtx.Queue().AddAfter(syncCtx.QueueKey(), plan.RecheckAt.Sub(c.deps.Clock.Now()))
-		}
+		requeueAt(syncCtx, plan.RecheckAt, now)
 		if outcome, err := c.reconcileMetadata(ctx, obs.Secret); err != nil {
 			return outcome, err
 		}
 		return Outcome{Waiting: plan.Waiting}, nil
 
 	default: // ActionKeep
+		// Renew when a timed trigger fires rather than on the next resync.
+		requeueAt(syncCtx, plan.RecheckAt, now)
 		return c.reconcileMetadata(ctx, obs.Secret)
+	}
+}
+
+// requeueAt syncs again at, measured from the sync's now. A zero at means
+// wait for the next input change.
+func requeueAt(syncCtx factory.SyncContext, at, now time.Time) {
+	if !at.IsZero() {
+		syncCtx.Queue().AddAfter(syncCtx.QueueKey(), at.Sub(now))
 	}
 }
 
