@@ -220,6 +220,70 @@ func TestControllersForOperator(t *testing.T) {
 	}
 }
 
+// TestStaleCertlifecycleConditionTypes pins the condition types the
+// certlifecycle controllers write, named after their controllers, and checks
+// that with the gate off the stale list holds every one of them once: 28
+// routine and 28 recovery types.
+func TestStaleCertlifecycleConditionTypes(t *testing.T) {
+	routine := certlifecycleConditionTypes(Routine)
+	recovery := certlifecycleConditionTypes(Recovery)
+	if len(routine) != 28 {
+		t.Errorf("expected 28 routine condition types, got %d: %v", len(routine), routine)
+	}
+	if len(recovery) != 28 {
+		t.Errorf("expected 28 recovery condition types, got %d: %v", len(recovery), recovery)
+	}
+
+	kubeClient := fake.NewClientset()
+	configInformers := configinformers.NewSharedInformerFactory(configfake.NewClientset(), 0)
+	kubeInformers := v1helpers.NewKubeInformersForNamespaces(kubeClient, op, tgt, ocm)
+	clk := clocktesting.NewFakePassiveClock(testEpoch)
+	_, _, stale, err := ControllersForOperator(kubeClient, newTestOperatorClient(1, "master-0"), configInformers, kubeInformers, events.NewInMemoryRecorder("test", clk), clk, testFeatureGate(false))
+	if err != nil {
+		t.Fatalf("ControllersForOperator: %v", err)
+	}
+	if got := sets.New(stale...); len(stale) != 56 || got.Len() != 56 {
+		t.Errorf("expected 56 distinct stale condition types, got %d (%d distinct): %v", len(stale), got.Len(), stale)
+	}
+
+	testCases := []struct {
+		name          string
+		conditionType string
+	}{
+		{
+			name:          "root",
+			conditionType: "KubeControlPlaneSignerCertificateDegraded",
+		},
+		{
+			name:          "trust bundle",
+			conditionType: "KubeControlPlaneSignerTrustBundleDegraded",
+		},
+		{
+			name:          "leaf",
+			conditionType: "AggregatorProxyClientCertificateDegraded",
+		},
+		{
+			name:          "recovery root",
+			conditionType: "NodeSystemAdminSignerRecoveryCertificateDegraded",
+		},
+		{
+			name:          "recovery trust bundle",
+			conditionType: "LocalhostServingSignerRecoveryTrustBundleDegraded",
+		},
+		{
+			name:          "recovery leaf",
+			conditionType: "KubeSchedulerClientRecoveryCertificateDegraded",
+		},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			if !sets.New(stale...).Has(tc.conditionType) {
+				t.Errorf("stale conditions should contain %s, got %v", tc.conditionType, stale)
+			}
+		})
+	}
+}
+
 // legacyRSAProfile resolves every certificate type to the RSA 2048 keys
 // today's certrotation generates without a PKI profile.
 func legacyRSAProfile() *configv1alpha1.PKIProfile {

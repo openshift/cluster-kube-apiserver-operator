@@ -87,7 +87,7 @@ func TestSpecInventoryRoots(t *testing.T) {
 			validity:          d.Month,
 			renewAfter:        d.Month / 2,
 			profileName:       "kube-apiserver.aggregator-front-proxy-signer",
-			bundleName:        "AggregatorClientCA",
+			bundleName:        "AggregatorClientSigner",
 			bundleConfigMap:   ocm + "/kube-apiserver-aggregator-client-ca",
 		},
 		{
@@ -97,7 +97,7 @@ func TestSpecInventoryRoots(t *testing.T) {
 			validity:          d.DevYear,
 			renewAfter:        d.DevTenMonth,
 			profileName:       "kube-apiserver.kubelet-client-signer",
-			bundleName:        "KubeAPIServerToKubeletClientCA",
+			bundleName:        "KubeAPIServerToKubeletSigner",
 			bundleConfigMap:   op + "/kube-apiserver-to-kubelet-client-ca",
 		},
 		{
@@ -107,7 +107,7 @@ func TestSpecInventoryRoots(t *testing.T) {
 			validity:          d.Forever,
 			renewAfter:        d.ForeverRefresh,
 			profileName:       "kube-apiserver.localhost-serving-signer",
-			bundleName:        "LocalhostServingCA",
+			bundleName:        "LocalhostServingSigner",
 			bundleConfigMap:   op + "/localhost-serving-ca",
 		},
 		{
@@ -117,7 +117,7 @@ func TestSpecInventoryRoots(t *testing.T) {
 			validity:          d.Forever,
 			renewAfter:        d.ForeverRefresh,
 			profileName:       "kube-apiserver.service-network-serving-signer",
-			bundleName:        "ServiceNetworkServingCA",
+			bundleName:        "ServiceNetworkServingSigner",
 			bundleConfigMap:   op + "/service-network-serving-ca",
 		},
 		{
@@ -127,7 +127,7 @@ func TestSpecInventoryRoots(t *testing.T) {
 			validity:          d.Forever,
 			renewAfter:        d.ForeverRefresh,
 			profileName:       "kube-apiserver.loadbalancer-serving-signer",
-			bundleName:        "LoadBalancerServingCA",
+			bundleName:        "LoadBalancerServingSigner",
 			bundleConfigMap:   op + "/loadbalancer-serving-ca",
 		},
 		{
@@ -137,7 +137,7 @@ func TestSpecInventoryRoots(t *testing.T) {
 			validity:          d.Forever,
 			renewAfter:        d.ForeverRefresh,
 			profileName:       "kube-apiserver.localhost-recovery-serving-signer",
-			bundleName:        "LocalhostRecoveryServingCA",
+			bundleName:        "LocalhostRecoveryServingSigner",
 			bundleConfigMap:   op + "/localhost-recovery-serving-ca",
 		},
 		{
@@ -147,7 +147,7 @@ func TestSpecInventoryRoots(t *testing.T) {
 			validity:          2 * d.DevMonth,
 			renewAfter:        d.DevMonth,
 			profileName:       "kube-apiserver.control-plane-client-signer",
-			bundleName:        "KubeControlPlaneSignerCA",
+			bundleName:        "KubeControlPlaneSigner",
 			bundleConfigMap:   op + "/kube-control-plane-signer-ca",
 		},
 		{
@@ -157,7 +157,7 @@ func TestSpecInventoryRoots(t *testing.T) {
 			validity:          3 * d.DevYear,
 			renewAfter:        3 * d.DevTenMonth,
 			profileName:       "kube-apiserver.node-system-admin-signer",
-			bundleName:        "NodeSystemAdminCA",
+			bundleName:        "NodeSystemAdminSigner",
 			bundleConfigMap:   op + "/node-system-admin-ca",
 		},
 	}
@@ -219,7 +219,7 @@ func TestSpecInventoryLeaves(t *testing.T) {
 		trustedVia        string
 	}{
 		{
-			name:              "AggregatorProxyClientCert",
+			name:              "AggregatorProxyClient",
 			namespace:         tgt,
 			secretOrConfigMap: "aggregator-client",
 			validity:          d.Month,
@@ -229,7 +229,7 @@ func TestSpecInventoryLeaves(t *testing.T) {
 			trustedVia:        ocm + "/kube-apiserver-aggregator-client-ca",
 		},
 		{
-			name:              "KubeAPIServerToKubeletClientCert",
+			name:              "KubeAPIServerToKubeletClient",
 			namespace:         tgt,
 			secretOrConfigMap: "kubelet-client",
 			validity:          d.Month,
@@ -394,11 +394,11 @@ func TestSpecInventoryTemplates(t *testing.T) {
 		expectedGroups    []string
 	}{
 		{
-			name:         "AggregatorProxyClientCert",
+			name:         "AggregatorProxyClient",
 			expectedUser: "system:openshift-aggregator",
 		},
 		{
-			name:           "KubeAPIServerToKubeletClientCert",
+			name:           "KubeAPIServerToKubeletClient",
 			expectedUser:   "system:kube-apiserver",
 			expectedGroups: []string{"kube-master"},
 		},

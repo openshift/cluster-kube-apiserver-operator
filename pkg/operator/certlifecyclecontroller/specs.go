@@ -116,7 +116,7 @@ func Specs(mode Mode, d certrotationcontroller.Durations, keys func(profileName 
 			TestName:                         "[sig-cli] oc adm new-project [apigroup:project.openshift.io][apigroup:authorization.openshift.io] [Suite:openshift/conformance/parallel]",
 			AutoRegenerateAfterOfflineExpiry: autoRegenerate,
 		})
-	aggregatorClientCA := b.bundle("AggregatorClientCA", certlifecycle.Ref(operatorclient.GlobalMachineSpecifiedConfigNamespace, "kube-apiserver-aggregator-client-ca"), aggregatorClientSigner,
+	aggregatorClientCA := b.bundle("AggregatorClientSigner", certlifecycle.Ref(operatorclient.GlobalMachineSpecifiedConfigNamespace, "kube-apiserver-aggregator-client-ca"), aggregatorClientSigner,
 		certlifecycle.Ownership{
 			Component:                        component,
 			Description:                      "CA for aggregated apiservers to recognize kube-apiserver as front-proxy.",
@@ -130,7 +130,7 @@ func Specs(mode Mode, d certrotationcontroller.Durations, keys func(profileName 
 			TestName:                         "[sig-cli] Kubectl logs logs should be able to retrieve and filter logs  [Conformance] [Suite:openshift/conformance/parallel/minimal] [Suite:k8s]",
 			AutoRegenerateAfterOfflineExpiry: autoRegenerate,
 		})
-	kubeletClientCA := b.bundle("KubeAPIServerToKubeletClientCA", certlifecycle.Ref(operatorclient.OperatorNamespace, "kube-apiserver-to-kubelet-client-ca"), kubeletSigner,
+	kubeletClientCA := b.bundle("KubeAPIServerToKubeletSigner", certlifecycle.Ref(operatorclient.OperatorNamespace, "kube-apiserver-to-kubelet-client-ca"), kubeletSigner,
 		certlifecycle.Ownership{
 			Component:                        component,
 			Description:                      "CA for the kubelet to recognize the kube-apiserver client certificate.",
@@ -144,7 +144,7 @@ func Specs(mode Mode, d certrotationcontroller.Durations, keys func(profileName 
 			TestName:                         "[Conformance][sig-api-machinery][Feature:APIServer] local kubeconfig \"localhost.kubeconfig\" should be present on all masters and work [apigroup:config.openshift.io] [Suite:openshift/conformance/parallel/minimal]",
 			AutoRegenerateAfterOfflineExpiry: autoRegenerate,
 		})
-	localhostServingCA := b.bundle("LocalhostServingCA", certlifecycle.Ref(operatorclient.OperatorNamespace, "localhost-serving-ca"), localhostServingSigner,
+	localhostServingCA := b.bundle("LocalhostServingSigner", certlifecycle.Ref(operatorclient.OperatorNamespace, "localhost-serving-ca"), localhostServingSigner,
 		certlifecycle.Ownership{
 			Component:                        component,
 			Description:                      "CA for recognizing the kube-apiserver when connecting via localhost.",
@@ -158,7 +158,7 @@ func Specs(mode Mode, d certrotationcontroller.Durations, keys func(profileName 
 			TestName:                         "[Conformance][sig-api-machinery][Feature:APIServer] kube-apiserver should be accessible via service network endpoint [Suite:openshift/conformance/parallel/minimal]",
 			AutoRegenerateAfterOfflineExpiry: autoRegenerate,
 		})
-	serviceNetworkServingCA := b.bundle("ServiceNetworkServingCA", certlifecycle.Ref(operatorclient.OperatorNamespace, "service-network-serving-ca"), serviceNetworkServingSigner,
+	serviceNetworkServingCA := b.bundle("ServiceNetworkServingSigner", certlifecycle.Ref(operatorclient.OperatorNamespace, "service-network-serving-ca"), serviceNetworkServingSigner,
 		certlifecycle.Ownership{
 			Component:                        component,
 			Description:                      "CA for recognizing the kube-apiserver when connecting via the service network (kubernetes.default.svc).",
@@ -172,7 +172,7 @@ func Specs(mode Mode, d certrotationcontroller.Durations, keys func(profileName 
 			TestName:                         "[Conformance][sig-api-machinery][Feature:APIServer] kube-apiserver should be accessible via api-int endpoint [Suite:openshift/conformance/parallel/minimal]",
 			AutoRegenerateAfterOfflineExpiry: autoRegenerate,
 		})
-	loadBalancerServingCA := b.bundle("LoadBalancerServingCA", certlifecycle.Ref(operatorclient.OperatorNamespace, "loadbalancer-serving-ca"), loadBalancerServingSigner,
+	loadBalancerServingCA := b.bundle("LoadBalancerServingSigner", certlifecycle.Ref(operatorclient.OperatorNamespace, "loadbalancer-serving-ca"), loadBalancerServingSigner,
 		certlifecycle.Ownership{
 			Component:                        component,
 			Description:                      "CA for recognizing the kube-apiserver when connecting via the internal or external load balancers.",
@@ -186,7 +186,7 @@ func Specs(mode Mode, d certrotationcontroller.Durations, keys func(profileName 
 			TestName:                         "[Conformance][sig-api-machinery][Feature:APIServer] local kubeconfig \"localhost-recovery.kubeconfig\" should be present on all masters and work [apigroup:config.openshift.io] [Suite:openshift/conformance/parallel/minimal]",
 			AutoRegenerateAfterOfflineExpiry: autoRegenerate,
 		})
-	localhostRecoveryServingCA := b.bundle("LocalhostRecoveryServingCA", certlifecycle.Ref(operatorclient.OperatorNamespace, "localhost-recovery-serving-ca"), localhostRecoveryServingSigner,
+	localhostRecoveryServingCA := b.bundle("LocalhostRecoveryServingSigner", certlifecycle.Ref(operatorclient.OperatorNamespace, "localhost-recovery-serving-ca"), localhostRecoveryServingSigner,
 		certlifecycle.Ownership{
 			Component:                        component,
 			Description:                      "CA for recognizing the kube-apiserver when connecting via the localhost recovery SNI ServerName.",
@@ -200,7 +200,7 @@ func Specs(mode Mode, d certrotationcontroller.Durations, keys func(profileName 
 			TestName:                         "[sig-apps] Deployment RollingUpdateDeployment should delete old pods and create new ones [Conformance] [Suite:openshift/conformance/parallel/minimal] [Suite:k8s]",
 			AutoRegenerateAfterOfflineExpiry: autoRegenerate,
 		})
-	kubeControlPlaneSignerCA := b.bundle("KubeControlPlaneSignerCA", certlifecycle.Ref(operatorclient.OperatorNamespace, "kube-control-plane-signer-ca"), kubeControlPlaneSigner,
+	kubeControlPlaneSignerCA := b.bundle("KubeControlPlaneSigner", certlifecycle.Ref(operatorclient.OperatorNamespace, "kube-control-plane-signer-ca"), kubeControlPlaneSigner,
 		certlifecycle.Ownership{
 			Component:                        component,
 			Description:                      "CA for kube-apiserver to recognize the kube-controller-manager and kube-scheduler client certificates.",
@@ -214,7 +214,7 @@ func Specs(mode Mode, d certrotationcontroller.Durations, keys func(profileName 
 			TestName:                         "[Conformance][sig-api-machinery][Feature:APIServer] local kubeconfig \"localhost-recovery.kubeconfig\" should be present on all masters and work [apigroup:config.openshift.io] [Suite:openshift/conformance/parallel/minimal]",
 			AutoRegenerateAfterOfflineExpiry: autoRegenerate,
 		})
-	nodeSystemAdminCA := b.bundle("NodeSystemAdminCA", certlifecycle.Ref(operatorclient.OperatorNamespace, "node-system-admin-ca"), nodeSystemAdminSigner,
+	nodeSystemAdminCA := b.bundle("NodeSystemAdminSigner", certlifecycle.Ref(operatorclient.OperatorNamespace, "node-system-admin-ca"), nodeSystemAdminSigner,
 		certlifecycle.Ownership{
 			Component:                        component,
 			Description:                      "CA for kube-apiserver to recognize local system:masters rendered to each master.",
@@ -223,7 +223,7 @@ func Specs(mode Mode, d certrotationcontroller.Durations, keys func(profileName 
 		})
 
 	// Leaves.
-	aggregatorProxyClientCert := b.leaf("AggregatorProxyClientCert", certlifecycle.Ref(operatorclient.TargetNamespace, "aggregator-client"), client(&user.DefaultInfo{Name: "system:openshift-aggregator"}),
+	aggregatorProxyClientCert := b.leaf("AggregatorProxyClient", certlifecycle.Ref(operatorclient.TargetNamespace, "aggregator-client"), client(&user.DefaultInfo{Name: "system:openshift-aggregator"}),
 		d.Month, d.Month/2, "kube-apiserver.aggregator-front-proxy-client", certlifecycle.IssuedBy(aggregatorClientSigner, aggregatorClientCA),
 		certlifecycle.Ownership{
 			Component:                        component,
@@ -231,7 +231,7 @@ func Specs(mode Mode, d certrotationcontroller.Durations, keys func(profileName 
 			TestName:                         "[sig-cli] oc adm new-project [apigroup:project.openshift.io][apigroup:authorization.openshift.io] [Suite:openshift/conformance/parallel]",
 			AutoRegenerateAfterOfflineExpiry: autoRegenerate,
 		})
-	kubeAPIServerToKubeletClientCert := b.leaf("KubeAPIServerToKubeletClientCert", certlifecycle.Ref(operatorclient.TargetNamespace, "kubelet-client"), client(&user.DefaultInfo{Name: "system:kube-apiserver", Groups: []string{"kube-master"}}),
+	kubeAPIServerToKubeletClientCert := b.leaf("KubeAPIServerToKubeletClient", certlifecycle.Ref(operatorclient.TargetNamespace, "kubelet-client"), client(&user.DefaultInfo{Name: "system:kube-apiserver", Groups: []string{"kube-master"}}),
 		d.Month, d.Month/2, "kube-apiserver.kubelet-client", certlifecycle.IssuedBy(kubeletSigner, kubeletClientCA),
 		certlifecycle.Ownership{
 			Component:                        component,
