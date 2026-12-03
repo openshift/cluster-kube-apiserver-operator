@@ -14,7 +14,6 @@ import (
 	"k8s.io/client-go/util/workqueue"
 	"k8s.io/klog/v2"
 
-	features "github.com/openshift/api/features"
 	configinformers "github.com/openshift/client-go/config/informers/externalversions"
 	configlisterv1 "github.com/openshift/client-go/config/listers/config/v1"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
@@ -117,40 +116,18 @@ func newCertRotationController(
 	configInformer.Config().V1().Networks().Informer().AddEventHandler(ret.serviceHostnameEventHandler())
 	configInformer.Config().V1().Infrastructures().Informer().AddEventHandler(ret.externalLoadBalancerHostnameEventHandler())
 
-	foreverPeriod := 10 * 365 * 24 * time.Hour
-	foreverRefreshPeriod := 8 * 365 * 24 * time.Hour
+	d := RotationDurations(featureGates)
+	foreverPeriod := d.Forever
+	foreverRefreshPeriod := d.ForeverRefresh
+	monthPeriod := d.Month
+	devRotationExceptionMonth := d.DevMonth
+	devRotationExceptionYear := d.DevYear
+	devRotationExceptionTenMonth := d.DevTenMonth
+	klog.Infof("Setting rotation durations: month %v, devYear %v, devTenMonth %v", monthPeriod, devRotationExceptionYear, devRotationExceptionTenMonth)
 
-	rotationDay := 24 * time.Hour
-	// for the development cycle, make the rotation 60 times faster (every twelve hours or so).
-	// This must be reverted before we ship
-	rotationDay = rotationDay / 60
-
-	// Some certificates should not be affected by development cycle rotation
-	devRotationExceptionDay := 24 * time.Hour
-
-	monthPeriod := 30 * rotationDay
-	devRotationExceptionMonth := 30 * devRotationExceptionDay
-	yearPeriod := 365 * rotationDay
-	devRotationExceptionYear := 365 * devRotationExceptionDay
-	tenMonthPeriod := 292 * rotationDay
-	devRotationExceptionTenMonth := 292 * devRotationExceptionDay
-
-	// Set custom rotation duration when FeatureShortCertRotation is enabled
-	if featureGates.Enabled(features.FeatureShortCertRotation) {
-		monthPeriod = 2 * time.Hour
-		devRotationExceptionMonth = monthPeriod
-		yearPeriod = 3 * time.Hour
-		devRotationExceptionYear = yearPeriod
-		tenMonthPeriod = 150 * time.Minute
-		devRotationExceptionTenMonth = tenMonthPeriod
-	}
-	klog.Infof("Setting monthPeriod to %v, yearPeriod to %v, tenMonthPeriod to %v", monthPeriod, yearPeriod, tenMonthPeriod)
-
+	// The ConfigurablePKI feature gate selects the certlifecycle controllers
+	// instead of this controller, so no PKI profile is ever configured here.
 	var pkiProvider pki.PKIProfileProvider
-	if featureGates != nil && featureGates.Enabled(features.FeatureGateConfigurablePKI) {
-		ret.cachesToSync = append(ret.cachesToSync, configInformer.Config().V1alpha1().PKIs().Informer().HasSynced)
-		pkiProvider = pki.NewClusterPKIProfileProvider(configInformer.Config().V1alpha1().PKIs().Lister())
-	}
 
 	certRotator := certrotation.NewCertRotationController(
 		"AggregatorProxyClientCert",
