@@ -57,10 +57,6 @@ func (o *externalOIDC) ObserveExternalOIDC(genericListers configobserver.Listers
 		return existingConfig, []error{err}
 	}
 
-	if !featureGates.Enabled(features.FeatureGateExternalOIDC) {
-		return existingConfig, nil
-	}
-
 	// When the webhook-based External OIDC architecture is enabled, the kube-apiserver
 	// should not have the built-in Structured Authentication Configuration feature configured,
 	// which this configobserver handles.
