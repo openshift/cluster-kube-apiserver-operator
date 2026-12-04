@@ -61,7 +61,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 			expectedConfig: map[string]any{},
 			expectedSynced: nil,
 			expectErrors:   false,
-			gates:          featureGatesWithOIDC,
+			gates:          featureGatesWithoutWebhook,
 		},
 		{
 			name:           "auth resource lister error",
@@ -71,7 +71,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 			expectedConfig: prunedBaseAuthMetadataConfig,
 			expectedSynced: nil,
 			expectErrors:   true,
-			gates:          featureGatesWithOIDC,
+			gates:          featureGatesWithoutWebhook,
 		},
 		{
 			name:           "syncer error",
@@ -87,7 +87,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 			expectedConfig:     prunedBaseAuthMetadataConfig,
 			expectedSynced:     nil,
 			expectErrors:       true,
-			gates:              featureGatesWithOIDC,
+			gates:              featureGatesWithoutWebhook,
 		},
 		{
 			name:           "empty auth metadata without existing",
@@ -104,7 +104,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 				"configmap/oauth-metadata.openshift-kube-apiserver": "DELETE",
 			},
 			expectErrors: false,
-			gates:        featureGatesWithOIDC,
+			gates:        featureGatesWithoutWebhook,
 		},
 		{
 			name:           "empty auth metadata with existing",
@@ -121,7 +121,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 				"configmap/oauth-metadata.openshift-kube-apiserver": "DELETE",
 			},
 			expectErrors: false,
-			gates:        featureGatesWithOIDC,
+			gates:        featureGatesWithoutWebhook,
 		},
 		{
 			name: "metadata from spec",
@@ -137,7 +137,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 				"configmap/oauth-metadata.openshift-kube-apiserver": "configmap/metadata-from-spec.openshift-config",
 			},
 			expectErrors: false,
-			gates:        featureGatesWithOIDC,
+			gates:        featureGatesWithoutWebhook,
 		},
 		{
 			name: "metadata from spec with auth type empty",
@@ -153,7 +153,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 				"configmap/oauth-metadata.openshift-kube-apiserver": "configmap/metadata-from-spec.openshift-config",
 			},
 			expectErrors: false,
-			gates:        featureGatesWithOIDC,
+			gates:        featureGatesWithoutWebhook,
 		},
 		{
 			name: "metadata from spec with auth type None",
@@ -169,7 +169,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 				"configmap/oauth-metadata.openshift-kube-apiserver": "configmap/metadata-from-spec.openshift-config",
 			},
 			expectErrors: false,
-			gates:        featureGatesWithOIDC,
+			gates:        featureGatesWithoutWebhook,
 		},
 		{
 			name: "empty auth metadata with auth type None",
@@ -185,7 +185,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 				"configmap/oauth-metadata.openshift-kube-apiserver": "DELETE",
 			},
 			expectErrors: false,
-			gates:        featureGatesWithOIDC,
+			gates:        featureGatesWithoutWebhook,
 		},
 		{
 			name: "metadata from spec with auth type OIDC but auth-config missing",
@@ -199,7 +199,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 			expectedConfig:     nil,
 			expectedSynced:     map[string]string{},
 			expectErrors:       false,
-			gates:              featureGatesWithOIDC,
+			gates:              featureGatesWithoutWebhook,
 		},
 		{
 			name: "metadata from spec with auth type OIDC",
@@ -221,7 +221,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 				"configmap/oauth-metadata.openshift-kube-apiserver": "DELETE",
 			},
 			expectErrors: false,
-			gates:        featureGatesWithOIDC,
+			gates:        featureGatesWithoutWebhook,
 		},
 		{
 			name: "metadata from status",
@@ -237,7 +237,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 				"configmap/oauth-metadata.openshift-kube-apiserver": "configmap/metadata-from-status.openshift-config-managed",
 			},
 			expectErrors: false,
-			gates:        featureGatesWithOIDC,
+			gates:        featureGatesWithoutWebhook,
 		},
 		{
 			name: "metadata from status with auth type empty",
@@ -253,7 +253,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 				"configmap/oauth-metadata.openshift-kube-apiserver": "configmap/metadata-from-status.openshift-config-managed",
 			},
 			expectErrors: false,
-			gates:        featureGatesWithOIDC,
+			gates:        featureGatesWithoutWebhook,
 		},
 		{
 			name: "metadata from status with auth type None",
@@ -269,7 +269,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 				"configmap/oauth-metadata.openshift-kube-apiserver": "DELETE",
 			},
 			expectErrors: false,
-			gates:        featureGatesWithOIDC,
+			gates:        featureGatesWithoutWebhook,
 		},
 		{
 			name: "metadata from status with auth type OIDC but auth-config missing",
@@ -283,7 +283,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 			expectedConfig:     nil,
 			expectedSynced:     map[string]string{},
 			expectErrors:       false,
-			gates:              featureGatesWithOIDC,
+			gates:              featureGatesWithoutWebhook,
 		},
 		{
 			name: "metadata from status with auth type OIDC",
@@ -305,7 +305,7 @@ func TestObserveAuthMetadata(t *testing.T) {
 				"configmap/oauth-metadata.openshift-kube-apiserver": "DELETE",
 			},
 			expectErrors: false,
-			gates:        featureGatesWithOIDC,
+			gates:        featureGatesWithoutWebhook,
 		},
 		{
 			name: "metadata from spec with auth type OIDC but auth-config missing and feature gate ExternalOIDCAsWebhook enabled",

@@ -24,29 +24,29 @@ import (
 )
 
 var (
-	featureGatesWithOIDC = featuregates.NewHardcodedFeatureGateAccessForTesting(
-		[]configv1.FeatureGateName{features.FeatureGateExternalOIDC},
+	featureGatesWithoutWebhook = featuregates.NewHardcodedFeatureGateAccessForTesting(
+		[]configv1.FeatureGateName{},
 		[]configv1.FeatureGateName{features.FeatureGateExternalOIDCAsWebhook, features.FeatureGateExternalOIDCExternalClaimsSourcing},
 		makeClosedChannel(),
 		nil,
 	)
 
 	featureGatesWithWebhook = featuregates.NewHardcodedFeatureGateAccessForTesting(
-		[]configv1.FeatureGateName{features.FeatureGateExternalOIDC, features.FeatureGateExternalOIDCAsWebhook},
+		[]configv1.FeatureGateName{features.FeatureGateExternalOIDCAsWebhook},
 		[]configv1.FeatureGateName{features.FeatureGateExternalOIDCExternalClaimsSourcing},
 		makeClosedChannel(),
 		nil,
 	)
 
 	featureGatesWithExternalClaimsSourcing = featuregates.NewHardcodedFeatureGateAccessForTesting(
-		[]configv1.FeatureGateName{features.FeatureGateExternalOIDC, features.FeatureGateExternalOIDCExternalClaimsSourcing},
+		[]configv1.FeatureGateName{features.FeatureGateExternalOIDCExternalClaimsSourcing},
 		[]configv1.FeatureGateName{features.FeatureGateExternalOIDCAsWebhook},
 		makeClosedChannel(),
 		nil,
 	)
 
 	featureGatesWithWebhookAndExternalClaimsSourcing = featuregates.NewHardcodedFeatureGateAccessForTesting(
-		[]configv1.FeatureGateName{features.FeatureGateExternalOIDC, features.FeatureGateExternalOIDCAsWebhook, features.FeatureGateExternalOIDCExternalClaimsSourcing},
+		[]configv1.FeatureGateName{features.FeatureGateExternalOIDCAsWebhook, features.FeatureGateExternalOIDCExternalClaimsSourcing},
 		[]configv1.FeatureGateName{},
 		makeClosedChannel(),
 		nil,
@@ -174,36 +174,8 @@ func TestObserveExternalOIDC(t *testing.T) {
 			expectErrors:   true,
 		},
 		{
-			name: "ExternalOIDC feature gate disabled",
-			featureGates: featuregates.NewHardcodedFeatureGateAccessForTesting(
-				[]configv1.FeatureGateName{},
-				[]configv1.FeatureGateName{features.FeatureGateExternalOIDC},
-				makeClosedChannel(),
-				nil,
-			),
-			existingConfig: baseConfig,
-			expectedConfig: baseConfig,
-			expectErrors:   false,
-		},
-		{
-			name: "ExternalOIDC feature gate disabled with oauth config",
-			featureGates: featuregates.NewHardcodedFeatureGateAccessForTesting(
-				[]configv1.FeatureGateName{},
-				[]configv1.FeatureGateName{features.FeatureGateExternalOIDC},
-				makeClosedChannel(),
-				nil,
-			),
-			existingConfig: map[string]interface{}{
-				"apiServerArguments": map[string]interface{}{
-					"authentication-token-webhook-config-file": []interface{}{webhookTokenAuthenticatorFile},
-				},
-			},
-			expectedConfig: nil,
-			expectErrors:   false,
-		},
-		{
 			name:           "auth resource not found",
-			featureGates:   featureGatesWithOIDC,
+			featureGates:   featureGatesWithoutWebhook,
 			existingConfig: baseConfig,
 			expectedConfig: baseConfig,
 			expectErrors:   false,
@@ -211,7 +183,7 @@ func TestObserveExternalOIDC(t *testing.T) {
 		},
 		{
 			name:           "auth resource retrieval error",
-			featureGates:   featureGatesWithOIDC,
+			featureGates:   featureGatesWithoutWebhook,
 			authIndexer:    &everFailingIndexer{},
 			existingConfig: baseConfig,
 			expectedConfig: baseConfig,
@@ -219,7 +191,7 @@ func TestObserveExternalOIDC(t *testing.T) {
 		},
 		{
 			name:                    "OAuth target configmap does not exist",
-			featureGates:            featureGatesWithOIDC,
+			featureGates:            featureGatesWithoutWebhook,
 			existingConfig:          nil,
 			existingTargetConfigMap: nil,
 			auth:                    &authResourceWithOAuth,
@@ -232,7 +204,7 @@ func TestObserveExternalOIDC(t *testing.T) {
 		},
 		{
 			name:                    "OAuth target configmap syncer error",
-			featureGates:            featureGatesWithOIDC,
+			featureGates:            featureGatesWithoutWebhook,
 			syncerError:             fmt.Errorf("syncer error"),
 			existingConfig:          nil,
 			existingTargetConfigMap: &baseTargetConfigMap,
@@ -244,7 +216,7 @@ func TestObserveExternalOIDC(t *testing.T) {
 		},
 		{
 			name:                    "OAuth target configmap exists",
-			featureGates:            featureGatesWithOIDC,
+			featureGates:            featureGatesWithoutWebhook,
 			existingConfig:          nil,
 			existingTargetConfigMap: &baseTargetConfigMap,
 			auth:                    &authResourceWithOAuth,
@@ -257,7 +229,7 @@ func TestObserveExternalOIDC(t *testing.T) {
 		},
 		{
 			name:                    "OIDC new invalid config with expected key missing",
-			featureGates:            featureGatesWithOIDC,
+			featureGates:            featureGatesWithoutWebhook,
 			existingConfig:          nil,
 			existingSourceConfigMap: &invalidSourceConfigMap,
 			auth:                    &authResourceWithOIDC,
@@ -266,7 +238,7 @@ func TestObserveExternalOIDC(t *testing.T) {
 		},
 		{
 			name:                    "OIDC updated invalid config",
-			featureGates:            featureGatesWithOIDC,
+			featureGates:            featureGatesWithoutWebhook,
 			existingConfig:          baseConfig,
 			existingSourceConfigMap: &invalidSourceConfigMap,
 			auth:                    &authResourceWithOIDC,
@@ -276,7 +248,7 @@ func TestObserveExternalOIDC(t *testing.T) {
 		},
 		{
 			name:                    "OIDC new valid config syncer error",
-			featureGates:            featureGatesWithOIDC,
+			featureGates:            featureGatesWithoutWebhook,
 			syncerError:             fmt.Errorf("syncer error"),
 			existingConfig:          nil,
 			existingSourceConfigMap: &baseSourceConfigMap,
@@ -288,7 +260,7 @@ func TestObserveExternalOIDC(t *testing.T) {
 		},
 		{
 			name:                    "OIDC new valid config",
-			featureGates:            featureGatesWithOIDC,
+			featureGates:            featureGatesWithoutWebhook,
 			existingConfig:          nil,
 			existingSourceConfigMap: &baseSourceConfigMap,
 			existingTargetConfigMap: nil,
@@ -302,7 +274,7 @@ func TestObserveExternalOIDC(t *testing.T) {
 		},
 		{
 			name:                    "OIDC updated valid config without changes",
-			featureGates:            featureGatesWithOIDC,
+			featureGates:            featureGatesWithoutWebhook,
 			existingConfig:          baseConfig,
 			existingSourceConfigMap: &baseSourceConfigMap,
 			existingTargetConfigMap: &baseTargetConfigMap,
@@ -316,7 +288,7 @@ func TestObserveExternalOIDC(t *testing.T) {
 		},
 		{
 			name:                    "OIDC updated valid config with changes",
-			featureGates:            featureGatesWithOIDC,
+			featureGates:            featureGatesWithoutWebhook,
 			existingConfig:          baseConfig,
 			existingSourceConfigMap: &updatedBaseSourceConfigMap,
 			existingTargetConfigMap: &baseTargetConfigMap,

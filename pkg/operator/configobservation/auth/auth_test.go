@@ -263,7 +263,7 @@ func TestObserveAuthentication(t *testing.T) {
 				}
 			}
 			o := authenticationObserver{
-				featureGateAccessor:  featureGatesWithOIDC,
+				featureGateAccessor:  featureGatesWithoutWebhook,
 				externalOIDCObserver: delegate(tc.oidcConfig, tc.oidcErrors),
 				webhookObserver:      delegate(tc.webhookConfig, tc.webhookErrors),
 			}
