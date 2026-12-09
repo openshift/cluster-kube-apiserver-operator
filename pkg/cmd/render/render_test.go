@@ -263,7 +263,7 @@ func TestRenderCommand(t *testing.T) {
 				if !ok {
 					return fmt.Errorf("missing \"feature-gates\" entry in APIServerArguments")
 				}
-				expectedGates := []string{"Bar=false", "Foo=true", "OpenShiftPodSecurityAdmission=true", "MinimumKubeletVersion=true"}
+				expectedGates := []string{"Bar=false", "Foo=true", "OpenShiftPodSecurityAdmission=true"}
 				if len(actualGates) != len(expectedGates) {
 					return fmt.Errorf("expected to get exactly %d feature gates but found %d: expected=%v got=%v", len(expectedGates), len(actualGates), expectedGates, actualGates)
 				}
@@ -741,7 +741,7 @@ spec:
 }
 
 func TestGetDefaultConfigWithAuditPolicy(t *testing.T) {
-	raw, err := bootstrapDefaultConfig(featuregates.NewFeatureGate([]configv1.FeatureGateName{features.FeatureGateOpenShiftPodSecurityAdmission, features.FeatureGateMinimumKubeletVersion}, nil))
+	raw, err := bootstrapDefaultConfig(featuregates.NewFeatureGate([]configv1.FeatureGateName{features.FeatureGateOpenShiftPodSecurityAdmission}, nil))
 	require.NoError(t, err)
 	require.True(t, len(raw) > 0)
 
@@ -806,10 +806,7 @@ func TestBootstrapDefaultConfigPodSecurity(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			// bootstrapDefaultConfig also checks MinimumKubeletVersion, and Enabled()
-			// panics on a gate it does not know.
-			disabled := append([]configv1.FeatureGateName{features.FeatureGateMinimumKubeletVersion}, tc.disabled...)
-			raw, err := bootstrapDefaultConfig(featuregates.NewFeatureGate(tc.enabled, disabled))
+			raw, err := bootstrapDefaultConfig(featuregates.NewFeatureGate(tc.enabled, tc.disabled))
 			require.NoError(t, err)
 
 			config := map[string]any{}
