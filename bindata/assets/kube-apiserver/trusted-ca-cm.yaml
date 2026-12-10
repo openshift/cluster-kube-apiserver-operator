@@ -5,6 +5,6 @@ metadata:
   name: trusted-ca-bundle
   annotations:
     "openshift.io/owning-component": "Networking / cluster-network-operator"
-    "openshift.io/description": "CA used to recognize proxy servers.  By default this will contain standard root CAs on the cluster-network-operator pod."
+    "openshift.io/description": "CA bundle used by the kube-apiserver to validate servers reached through a configured egress proxy.  By default this will contain the standard root CAs on the cluster-network-operator pod."
   labels:
     config.openshift.io/inject-trusted-cabundle: "true"
