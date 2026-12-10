@@ -21,6 +21,7 @@ import (
 	kubecontrolplanev1 "github.com/openshift/api/kubecontrolplane/v1"
 	"github.com/openshift/cluster-kube-apiserver-operator/bindata"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/configobservation/apienablement"
+	apiserverconfig "github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/configobservation/apiserver"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/configobservation/auth"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/configobservation/node"
 	libgoaudit "github.com/openshift/library-go/pkg/operator/apiserver/audit"
@@ -305,8 +306,10 @@ func (r *renderOpts) Run() error {
 
 		switch infra.Status.ControlPlaneTopology {
 		case configv1.SingleReplicaTopologyMode:
-			renderConfig.TerminationGracePeriodSeconds = 15
-			renderConfig.ShutdownDelayDuration = "0s"
+			// Keep bootstrap aligned with the config observer. The static pod is
+			// rendered before that observer writes gracefulTerminationDuration.
+			renderConfig.TerminationGracePeriodSeconds = apiserverconfig.SNOGracefulTerminationDurationSeconds
+			renderConfig.ShutdownDelayDuration = apiserverconfig.SNOShutdownDelayDuration
 		}
 	}
 
