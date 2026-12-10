@@ -216,8 +216,15 @@ func (s *Apiserver) Create() error {
 	certValidity := 7 * 24 * time.Hour
 	klog.Infof("Recovery apiserver certificates will be valid for %v", certValidity)
 
-	// Create root CA
-	rootCaConfig, err := crypto.MakeSelfSignedCAConfigForDuration("localhost", certValidity)
+	// Create root CA. The key parameters are described by a crypto.KeySpec and
+	// the generator is derived from it at the point of use; RSA-2048 matches
+	// what the legacy MakeSelfSignedCAConfigForDuration helper produced.
+	rootCAKeySpec := crypto.KeySpec{Algorithm: crypto.RSAKeyAlgorithm, RSABits: 2048}
+	rootCAKeyGenerator, err := rootCAKeySpec.KeyPairGenerator()
+	if err != nil {
+		return fmt.Errorf("failed to create root-signer CA key generator: %v", err)
+	}
+	rootCaConfig, err := crypto.NewSigningCertificate("localhost", rootCAKeyGenerator, crypto.WithLifetime(certValidity))
 	if err != nil {
 		return fmt.Errorf("failed to create root-signer CA: %v", err)
 	}
