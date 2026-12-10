@@ -146,10 +146,10 @@ func newCertRotationController(
 	}
 	klog.Infof("Setting monthPeriod to %v, yearPeriod to %v, tenMonthPeriod to %v", monthPeriod, yearPeriod, tenMonthPeriod)
 
-	var pkiProvider pki.PKIProfileProvider
+	var pkiProvider pki.ConfigProvider
 	if featureGates != nil && featureGates.Enabled(features.FeatureGateConfigurablePKI) {
 		ret.cachesToSync = append(ret.cachesToSync, configInformer.Config().V1alpha1().PKIs().Informer().HasSynced)
-		pkiProvider = pki.NewClusterPKIProfileProvider(configInformer.Config().V1alpha1().PKIs().Lister())
+		pkiProvider = pki.NewClusterConfigProvider(configInformer.Config().V1alpha1().PKIs().Lister())
 	}
 
 	certRotator := certrotation.NewCertRotationController(
