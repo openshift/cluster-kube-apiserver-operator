@@ -1,0 +1,6 @@
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-aggregator-client-signer
+status:
+  nextSigningCertOrdinal: 1

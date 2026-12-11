@@ -1,0 +1,12 @@
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-loadbalancer-serving-ca
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver-operator
+    name: loadbalancer-serving-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-loadbalancer-serving-signer

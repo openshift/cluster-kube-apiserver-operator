@@ -1,0 +1,8 @@
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-kube-control-plane-signer
+spec:
+  secret:
+    name: kube-control-plane-signer
+    namespace: openshift-kube-apiserver-operator

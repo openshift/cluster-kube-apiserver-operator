@@ -13,6 +13,7 @@ type PKIKeyPolicyApplyConfiguration struct {
 	// opt-in with no inherited default and are keyed by name, so a given name may appear at
 	// most once. This field is required so that a keys object is never empty.
 	// At most 16 named keys may be specified.
+	//
 	NamedKeys []PKINamedKeyConfigApplyConfiguration `json:"namedKeys,omitempty"`
 }
 

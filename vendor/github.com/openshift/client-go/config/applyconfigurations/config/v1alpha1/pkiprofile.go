@@ -16,6 +16,7 @@ type PKIProfileApplyConfiguration struct {
 	// This field is required so that every certificate has a well-defined configuration.
 	//
 	// Deprecated: use PKICertificatePolicy.Defaults instead.
+	//
 	Defaults *PKIDefaultCertificateConfigApplyConfiguration `json:"defaults,omitempty"`
 	// signerCertificates optionally overrides certificate parameters for
 	// certificate authority (CA) certificates that sign other certificates.
@@ -25,6 +26,7 @@ type PKIProfileApplyConfiguration struct {
 	// via minProperties: 1).
 	//
 	// Deprecated: use PKICertificatePolicy.CACertificates instead.
+	//
 	SignerCertificates *PKICertificateConfigApplyConfiguration `json:"signerCertificates,omitempty"`
 	// servingCertificates optionally overrides certificate parameters for
 	// TLS server certificates used to serve HTTPS endpoints.
@@ -34,6 +36,7 @@ type PKIProfileApplyConfiguration struct {
 	// via minProperties: 1).
 	//
 	// Deprecated: use PKICertificatePolicy.ServerCertificates instead.
+	//
 	ServingCertificates *PKICertificateConfigApplyConfiguration `json:"servingCertificates,omitempty"`
 	// clientCertificates optionally overrides certificate parameters for
 	// client authentication certificates used to authenticate to servers.
@@ -43,6 +46,7 @@ type PKIProfileApplyConfiguration struct {
 	// via minProperties: 1).
 	//
 	// Deprecated: use PKICertificatePolicy.ClientCertificates instead.
+	//
 	ClientCertificates *PKICertificateConfigApplyConfiguration `json:"clientCertificates,omitempty"`
 }
 

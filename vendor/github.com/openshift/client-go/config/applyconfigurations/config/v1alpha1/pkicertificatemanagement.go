@@ -38,6 +38,7 @@ type PKICertificateManagementApplyConfiguration struct {
 	// explicitly. Use the custom field to specify certificate generation parameters.
 	//
 	// Deprecated: configure PKICertificatePolicy via the certificates field instead.
+	//
 	Mode *configv1alpha1.PKICertificateManagementMode `json:"mode,omitempty"`
 	// custom contains administrator-specified cryptographic configuration.
 	// Use the defaults and category override fields of the embedded PKIProfile
@@ -46,6 +47,7 @@ type PKICertificateManagementApplyConfiguration struct {
 	// When omitted, mode governs behavior on its own.
 	//
 	// Deprecated: use the fields of PKICertificatePolicy instead.
+	//
 	Custom *CustomPKIPolicyApplyConfiguration `json:"custom,omitempty"`
 }
 

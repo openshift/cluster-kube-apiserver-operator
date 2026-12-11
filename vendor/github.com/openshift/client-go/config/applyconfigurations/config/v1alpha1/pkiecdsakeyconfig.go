@@ -22,6 +22,7 @@ type PKIECDSAKeyConfigApplyConfiguration struct {
 	//
 	// When set to P521, the NIST P-521 curve (also known as secp521r1) is used,
 	// providing 256-bit security.
+	//
 	Curve *configv1alpha1.PKIECDSACurve `json:"curve,omitempty"`
 }
 

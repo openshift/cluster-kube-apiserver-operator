@@ -1,0 +1,8 @@
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-aggregator-client-signer
+spec:
+  secret:
+    name: aggregator-client-signer
+    namespace: openshift-kube-apiserver-operator

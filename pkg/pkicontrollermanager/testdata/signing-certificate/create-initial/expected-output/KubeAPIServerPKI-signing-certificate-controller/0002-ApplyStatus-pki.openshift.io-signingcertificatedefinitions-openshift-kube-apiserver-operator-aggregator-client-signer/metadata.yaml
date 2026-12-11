@@ -1,0 +1,9 @@
+action: ApplyStatus
+controllerInstanceName: KubeAPIServerPKI-signing-certificate-controller
+fieldManager: signing-certificate-controller
+generateName: ""
+name: openshift-kube-apiserver-operator-aggregator-client-signer
+resourceType:
+  Group: pki.openshift.io
+  Resource: signingcertificatedefinitions
+  Version: v1

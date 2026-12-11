@@ -19,6 +19,7 @@ type PKIKeyConfigApplyConfiguration struct {
 	//
 	// When set to ECDSA, the ecdsa field must be specified and the generated key
 	// will be an ECDSA key using the configured elliptic curve.
+	//
 	Algorithm *configv1alpha1.PKIKeyAlgorithm `json:"algorithm,omitempty"`
 	// rsa specifies RSA key parameters.
 	// Required when algorithm is RSA, and forbidden otherwise.

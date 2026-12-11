@@ -1,0 +1,9 @@
+action: Apply
+controllerInstanceName: KubeAPIServerPKI-signing-certificate-definition-controller
+fieldManager: signing-certificate-definition-controller
+generateName: ""
+name: openshift-kube-apiserver-operator-localhost-serving-signer
+resourceType:
+  Group: pki.openshift.io
+  Resource: signingcertificatedefinitions
+  Version: v1

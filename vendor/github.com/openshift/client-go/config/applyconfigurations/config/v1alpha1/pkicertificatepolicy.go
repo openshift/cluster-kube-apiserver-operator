@@ -12,20 +12,24 @@ type PKICertificatePolicyApplyConfiguration struct {
 	// defaults specifies the default certificate configuration applied to any certificate
 	// that has no more-specific (category or named) override. This field is required so
 	// that every certificate has a well-defined configuration.
+	//
 	Defaults *PKIDefaultCertificateConfigApplyConfiguration `json:"defaults,omitempty"`
 	// caCertificates optionally overrides certificate parameters for certificate
 	// authority (CA) certificates that sign other certificates. When set, these
 	// parameters take precedence over defaults for all CA certificates. When omitted,
 	// defaults are used for CA certificates.
+	//
 	CACertificates *PKICertificateConfigApplyConfiguration `json:"caCertificates,omitempty"`
 	// serverCertificates optionally overrides certificate parameters for TLS server
 	// certificates. When set, these parameters take precedence over defaults for all
 	// server certificates. When omitted, defaults are used for server certificates.
+	//
 	ServerCertificates *PKICertificateConfigApplyConfiguration `json:"serverCertificates,omitempty"`
 	// clientCertificates optionally overrides certificate parameters for client
 	// authentication certificates. When set, these parameters take precedence over
 	// defaults for all client certificates. When omitted, defaults are used for client
 	// certificates.
+	//
 	ClientCertificates *PKICertificateConfigApplyConfiguration `json:"clientCertificates,omitempty"`
 	// namedCertificates optionally overrides certificate parameters for specific
 	// certificates identified by their well-known name. These overrides have the highest
@@ -33,6 +37,7 @@ type PKICertificatePolicyApplyConfiguration struct {
 	// given name may appear at most once. When omitted, no named overrides are applied.
 	// When present, the list must contain at least one entry. At most 512 named
 	// certificate overrides may be specified.
+	//
 	NamedCertificates []PKINamedCertificateConfigApplyConfiguration `json:"namedCertificates,omitempty"`
 }
 

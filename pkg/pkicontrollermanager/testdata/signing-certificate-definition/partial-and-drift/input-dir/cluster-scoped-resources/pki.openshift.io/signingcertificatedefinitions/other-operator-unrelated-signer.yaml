@@ -1,0 +1,8 @@
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: other-operator-unrelated-signer
+spec:
+  secret:
+    namespace: other-operator
+    name: unrelated-signer

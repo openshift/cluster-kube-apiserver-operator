@@ -75,6 +75,35 @@ spec:
             fieldRef:
               fieldPath: metadata.name
         terminationMessagePolicy: FallbackToLogsOnError
+      - name: pki-controller-manager
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        image: docker.io/openshift/origin-cluster-kube-apiserver-operator:v4.0
+        imagePullPolicy: IfNotPresent
+        command: ["cluster-kube-apiserver-operator", "pki-controller-manager"]
+        args:
+        - "--config=/var/run/configmaps/config/config.yaml"
+        - "--terminate-on-files=/var/run/configmaps/config/config.yaml"
+        resources:
+          requests:
+            memory: 50Mi
+            cpu: 5m
+        volumeMounts:
+        - mountPath: /var/run/configmaps/config
+          name: config
+        - mountPath: /var/run/secrets/serving-cert
+          name: serving-cert
+        - mountPath: /tmp
+          name: tmp-dir
+        env:
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        terminationMessagePolicy: FallbackToLogsOnError
       volumes:
       - name: serving-cert
         secret:
