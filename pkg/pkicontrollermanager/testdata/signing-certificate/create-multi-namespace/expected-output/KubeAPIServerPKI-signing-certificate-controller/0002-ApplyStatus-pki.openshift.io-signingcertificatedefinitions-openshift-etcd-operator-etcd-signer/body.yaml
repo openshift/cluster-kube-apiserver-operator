@@ -1,0 +1,6 @@
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-etcd-operator-etcd-signer
+status:
+  nextSigningCertOrdinal: 1

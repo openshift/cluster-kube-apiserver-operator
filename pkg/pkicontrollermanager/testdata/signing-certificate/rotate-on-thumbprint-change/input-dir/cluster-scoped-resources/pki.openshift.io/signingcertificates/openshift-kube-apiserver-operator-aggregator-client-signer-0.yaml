@@ -1,0 +1,8 @@
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificate
+metadata:
+  name: openshift-kube-apiserver-operator-aggregator-client-signer-0
+spec:
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-aggregator-client-signer
+  thumbprint: "0000000000000000000000000000000000000000000000000000000000000000"

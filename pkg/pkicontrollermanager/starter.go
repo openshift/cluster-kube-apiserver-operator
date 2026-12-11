@@ -7,6 +7,8 @@ import (
 	"reflect"
 	"time"
 
+	kubeinformers "k8s.io/client-go/informers"
+	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
 	"k8s.io/utils/clock"
 
@@ -19,6 +21,7 @@ import (
 
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/cabundledefinition"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/signingcertificate"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/signingcertificatedefinition"
 )
 
@@ -111,6 +114,7 @@ type InformerFactory interface {
 // client/clock/recorder boundary injectable for both live clusters and
 // snapshot-and-journal tests.
 type ControllerInput struct {
+	KubeClient    kubernetes.Interface
 	PKIClient     pkiclient.Interface
 	EventRecorder events.Recorder
 	Clock         clock.PassiveClock
@@ -119,11 +123,16 @@ type ControllerInput struct {
 // NewControllerInputFromControllerContext builds ControllerInput from a live
 // controllercmd.ControllerContext.
 func NewControllerInputFromControllerContext(controllerContext *controllercmd.ControllerContext) (*ControllerInput, error) {
+	kubeClient, err := kubernetes.NewForConfig(controllerContext.ProtoKubeConfig)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create kubernetes client: %w", err)
+	}
 	pkiClient, err := pkiclient.NewForConfig(controllerContext.KubeConfig)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create pki client: %w", err)
 	}
 	return &ControllerInput{
+		KubeClient:    kubeClient,
 		PKIClient:     pkiClient,
 		EventRecorder: controllerContext.EventRecorder,
 		Clock:         controllerContext.Clock,
@@ -139,11 +148,16 @@ func NewControllerInputFromRESTConfigAndClient(
 	clk clock.PassiveClock,
 	eventRecorder events.Recorder,
 ) (*ControllerInput, error) {
+	kubeClient, err := kubernetes.NewForConfigAndClient(restConfig, httpClient)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create kubernetes client: %w", err)
+	}
 	pkiClient, err := pkiclient.NewForConfigAndClient(restConfig, httpClient)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create pki client: %w", err)
 	}
 	return &ControllerInput{
+		KubeClient:    kubeClient,
 		PKIClient:     pkiClient,
 		EventRecorder: eventRecorder,
 		Clock:         clk,
@@ -172,6 +186,7 @@ func (s *ControllerSet) Start(ctx context.Context) {
 // BuildControllers constructs all informers and controllers for the
 // pki-controller-manager subcommand without starting them.
 func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet, error) {
+	kubeInformers := kubeinformers.NewSharedInformerFactory(input.KubeClient, 10*time.Minute)
 	pkiInformers := pkiinformers.NewSharedInformerFactory(input.PKIClient, 10*time.Minute)
 
 	signingCertDefController := signingcertificatedefinition.NewSigningCertificateDefinitionController(
@@ -190,13 +205,27 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 		input.EventRecorder,
 	)
 
+	signingCertController := signingcertificate.NewSigningCertificateController(
+		ControllerInstancePrefix,
+		pkiInformers.Pki().V1().SigningCertificateDefinitions(),
+		pkiInformers.Pki().V1().SigningCertificates(),
+		// TODO: Watching all Secrets cluster-wide has scalability and memory
+		// concerns on large clusters; revisit scoping this (e.g. per-namespace
+		// or per-object informers driven by SigningCertificateDefinitions).
+		kubeInformers.Core().V1().Secrets(),
+		input.PKIClient.PkiV1(),
+		input.EventRecorder,
+	)
+
 	return &ControllerSet{
 		Informers: []InformerFactory{
+			sharedInformerFactoryAdapter{delegate: kubeInformers},
 			sharedInformerFactoryAdapter{delegate: pkiInformers},
 		},
 		Controllers: []factory.Controller{
 			signingCertDefController,
 			caBundleDefController,
+			signingCertController,
 		},
 	}, nil
 }

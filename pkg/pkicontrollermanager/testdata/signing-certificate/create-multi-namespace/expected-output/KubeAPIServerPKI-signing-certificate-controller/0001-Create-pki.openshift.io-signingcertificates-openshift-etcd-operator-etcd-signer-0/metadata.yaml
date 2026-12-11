@@ -1,0 +1,8 @@
+action: Create
+controllerInstanceName: KubeAPIServerPKI-signing-certificate-controller
+generateName: ""
+name: openshift-etcd-operator-etcd-signer-0
+resourceType:
+  Group: pki.openshift.io
+  Resource: signingcertificates
+  Version: v1

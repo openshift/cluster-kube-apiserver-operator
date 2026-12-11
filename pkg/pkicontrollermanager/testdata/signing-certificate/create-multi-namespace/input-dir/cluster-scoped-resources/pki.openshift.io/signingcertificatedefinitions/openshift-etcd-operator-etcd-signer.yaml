@@ -1,0 +1,8 @@
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-etcd-operator-etcd-signer
+spec:
+  secret:
+    namespace: openshift-etcd-operator
+    name: etcd-signer
