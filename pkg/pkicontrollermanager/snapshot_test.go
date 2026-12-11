@@ -12,6 +12,7 @@ import (
 	"github.com/openshift/library-go/pkg/controller/factory"
 
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/cabundledefinition"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/signingcertificatedefinition"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/test/snapshotjournal"
 )
@@ -35,6 +36,13 @@ func TestPKIControllerManagerSnapshots(t *testing.T) {
 			testdataSubdir: "signing-certificate-definition",
 			controllers: []string{
 				factory.ControllerInstanceName(pkicontrollermanager.ControllerInstancePrefix, signingcertificatedefinition.ControllerName),
+			},
+		},
+		{
+			name:           "ca-bundle-definition",
+			testdataSubdir: "ca-bundle-definition",
+			controllers: []string{
+				factory.ControllerInstanceName(pkicontrollermanager.ControllerInstancePrefix, cabundledefinition.ControllerName),
 			},
 		},
 	}

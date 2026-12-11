@@ -1,0 +1,12 @@
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-service-network-serving-ca
+spec:
+  configMap:
+    name: service-network-serving-ca
+    namespace: openshift-kube-apiserver-operator
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-service-network-serving-signer
+    type: SigningCertificateDefinition

@@ -1,0 +1,12 @@
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+spec:
+  configMap:
+    name: kube-apiserver-aggregator-client-ca
+    namespace: openshift-config-managed
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-aggregator-client-signer
+    type: SigningCertificateDefinition

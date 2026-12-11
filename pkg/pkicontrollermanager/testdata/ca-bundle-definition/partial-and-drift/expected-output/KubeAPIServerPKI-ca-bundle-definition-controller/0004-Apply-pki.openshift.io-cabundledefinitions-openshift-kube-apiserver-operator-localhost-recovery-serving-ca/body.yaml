@@ -1,0 +1,12 @@
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-localhost-recovery-serving-ca
+spec:
+  configMap:
+    name: localhost-recovery-serving-ca
+    namespace: openshift-kube-apiserver-operator
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-localhost-recovery-serving-signer
+    type: SigningCertificateDefinition

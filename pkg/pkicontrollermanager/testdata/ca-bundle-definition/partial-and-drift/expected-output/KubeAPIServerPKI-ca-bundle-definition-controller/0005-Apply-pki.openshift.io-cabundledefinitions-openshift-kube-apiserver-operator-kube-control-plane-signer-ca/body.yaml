@@ -1,0 +1,12 @@
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-kube-control-plane-signer-ca
+spec:
+  configMap:
+    name: kube-control-plane-signer-ca
+    namespace: openshift-kube-apiserver-operator
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-kube-control-plane-signer
+    type: SigningCertificateDefinition

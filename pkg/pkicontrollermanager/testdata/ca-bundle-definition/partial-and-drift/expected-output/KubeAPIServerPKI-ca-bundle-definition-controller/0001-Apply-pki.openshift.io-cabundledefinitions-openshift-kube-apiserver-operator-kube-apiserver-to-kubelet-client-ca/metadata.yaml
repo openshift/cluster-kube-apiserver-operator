@@ -1,0 +1,9 @@
+action: Apply
+controllerInstanceName: KubeAPIServerPKI-ca-bundle-definition-controller
+fieldManager: ca-bundle-definition-controller
+generateName: ""
+name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca
+resourceType:
+  Group: pki.openshift.io
+  Resource: cabundledefinitions
+  Version: v1
