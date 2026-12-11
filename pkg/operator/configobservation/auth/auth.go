@@ -6,7 +6,6 @@ import (
 
 	"github.com/imdario/mergo"
 	configv1 "github.com/openshift/api/config/v1"
-	"github.com/openshift/api/features"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/configobservation"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
 	"github.com/openshift/library-go/pkg/operator/configobserver"
@@ -60,9 +59,7 @@ func (o *authenticationObserver) ObserveAuthentication(
 	}
 
 	// check if we are migrating from direct-OIDC to webhook-OIDC
-	if featureGates.Enabled(features.FeatureGateExternalOIDC) &&
-		externalOIDCWebhookArchitectureRequired(featureGates) {
-
+	if externalOIDCWebhookArchitectureRequired(featureGates) {
 		listers := genericListers.(configobservation.Listers)
 		auth, err := listers.AuthConfigLister.Get("cluster")
 		if err != nil && !errors.IsNotFound(err) {

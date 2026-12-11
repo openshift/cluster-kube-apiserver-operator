@@ -81,7 +81,7 @@ func TestObserveWebhookTokenAuthenticator(t *testing.T) {
 		{
 			name:         "empty config",
 			expectEvents: true,
-			gates:        featureGatesWithOIDC,
+			gates:        featureGatesWithoutWebhook,
 		},
 		{
 			name: "referenced secret missing",
@@ -99,7 +99,7 @@ func TestObserveWebhookTokenAuthenticator(t *testing.T) {
 			},
 			expectedConfig: nil,
 			expectErrs:     true,
-			gates:          featureGatesWithOIDC,
+			gates:          featureGatesWithoutWebhook,
 		},
 		{
 			name:           "config removal",
@@ -121,7 +121,7 @@ func TestObserveWebhookTokenAuthenticator(t *testing.T) {
 			expectedSynced: map[string]string{
 				"secret/webhook-authenticator.openshift-kube-apiserver": "DELETE",
 			},
-			gates: featureGatesWithOIDC,
+			gates: featureGatesWithoutWebhook,
 		},
 		{
 			name: "correct config",
@@ -147,7 +147,7 @@ func TestObserveWebhookTokenAuthenticator(t *testing.T) {
 				"secret/webhook-authenticator.openshift-kube-apiserver": "secret/config-secret.openshift-config",
 			},
 			expectEvents: true,
-			gates:        featureGatesWithOIDC,
+			gates:        featureGatesWithoutWebhook,
 		},
 		{
 			name:           "same existing and observed config",
@@ -173,7 +173,7 @@ func TestObserveWebhookTokenAuthenticator(t *testing.T) {
 			expectedSynced: map[string]string{
 				"secret/webhook-authenticator.openshift-kube-apiserver": "secret/config-secret.openshift-config",
 			},
-			gates: featureGatesWithOIDC,
+			gates: featureGatesWithoutWebhook,
 		},
 		{
 			name: "no webhook token authenticator config with ExternalOIDCAsWebhook feature gate enabled",
@@ -263,7 +263,7 @@ func TestObserveWebhookTokenAuthenticator(t *testing.T) {
 			expectedSynced: map[string]string{
 				"secret/webhook-authenticator.openshift-kube-apiserver": "DELETE",
 			},
-			gates:             featureGatesWithOIDC,
+			gates:             featureGatesWithoutWebhook,
 			authConfigPresent: true,
 		},
 		{
