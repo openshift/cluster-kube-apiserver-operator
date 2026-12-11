@@ -1,0 +1,8 @@
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-node-system-admin-signer
+spec:
+  secret:
+    namespace: openshift-kube-apiserver-operator
+    name: node-system-admin-signer

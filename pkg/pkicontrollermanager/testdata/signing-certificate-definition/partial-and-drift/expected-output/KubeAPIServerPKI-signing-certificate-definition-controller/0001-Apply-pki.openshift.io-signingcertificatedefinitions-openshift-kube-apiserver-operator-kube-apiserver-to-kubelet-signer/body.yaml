@@ -1,0 +1,8 @@
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-signer
+spec:
+  secret:
+    name: kube-apiserver-to-kubelet-signer
+    namespace: openshift-kube-apiserver-operator

@@ -10,17 +10,34 @@ import (
 	"k8s.io/client-go/rest"
 	"k8s.io/utils/clock"
 
+	pkiv1 "github.com/openshift/api/pki/v1"
 	pkiclient "github.com/openshift/client-go/pki/clientset/versioned"
 	pkiinformers "github.com/openshift/client-go/pki/informers/externalversions"
 	"github.com/openshift/library-go/pkg/controller/controllercmd"
 	"github.com/openshift/library-go/pkg/controller/factory"
 	"github.com/openshift/library-go/pkg/operator/events"
+
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/signingcertificatedefinition"
 )
 
 const (
 	// ControllerInstancePrefix scopes controller instance names for this subcommand.
 	ControllerInstancePrefix = "KubeAPIServerPKI"
 )
+
+// StaticSignerSecrets is the static set of kube-apiserver signing certificate
+// Secrets for which SigningCertificateDefinition objects are ensured.
+var StaticSignerSecrets = []pkiv1.SecretReference{
+	{Namespace: operatorclient.OperatorNamespace, Name: "aggregator-client-signer"},
+	{Namespace: operatorclient.OperatorNamespace, Name: "kube-apiserver-to-kubelet-signer"},
+	{Namespace: operatorclient.OperatorNamespace, Name: "localhost-serving-signer"},
+	{Namespace: operatorclient.OperatorNamespace, Name: "service-network-serving-signer"},
+	{Namespace: operatorclient.OperatorNamespace, Name: "loadbalancer-serving-signer"},
+	{Namespace: operatorclient.OperatorNamespace, Name: "localhost-recovery-serving-signer"},
+	{Namespace: operatorclient.OperatorNamespace, Name: "kube-control-plane-signer"},
+	{Namespace: operatorclient.OperatorNamespace, Name: "node-system-admin-signer"},
+}
 
 // InformerFactory is a minimal lifecycle interface satisfied by standard
 // Kubernetes informer factories and library-go namespaced informer factories.
@@ -97,9 +114,20 @@ func (s *ControllerSet) Start(ctx context.Context) {
 func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet, error) {
 	pkiInformers := pkiinformers.NewSharedInformerFactory(input.PKIClient, 10*time.Minute)
 
+	signingCertDefController := signingcertificatedefinition.NewSigningCertificateDefinitionController(
+		ControllerInstancePrefix,
+		StaticSignerSecrets,
+		pkiInformers.Pki().V1().SigningCertificateDefinitions(),
+		input.PKIClient.PkiV1(),
+		input.EventRecorder,
+	)
+
 	return &ControllerSet{
 		Informers: []InformerFactory{
 			sharedInformerFactoryAdapter{delegate: pkiInformers},
+		},
+		Controllers: []factory.Controller{
+			signingCertDefController,
 		},
 	}, nil
 }
