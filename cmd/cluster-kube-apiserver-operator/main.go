@@ -21,6 +21,7 @@ import (
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/cmd/checkendpoints"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/cmd/insecurereadyz"
 	operatorcmd "github.com/openshift/cluster-kube-apiserver-operator/pkg/cmd/operator"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/cmd/pkicontrollermanager"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/cmd/render"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/cmd/resourcegraph"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator"
@@ -70,6 +71,7 @@ func NewOperatorCommand(ctx context.Context) *cobra.Command {
 	}))
 	cmd.AddCommand(kmshealth.NewCommand(ctx, encryptionstatusprovider.NewKubeAPIServerEncryptionStatusProvider))
 	cmd.AddCommand(kmspreflight.NewCommand(ctx))
+	cmd.AddCommand(pkicontrollermanager.NewPKIControllerManagerCommand(ctx))
 
 	return cmd
 }
