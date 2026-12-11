@@ -15,9 +15,11 @@ type PKINamedKeyConfigApplyConfiguration struct {
 	// must be between 1 and 317 characters. The name is validated
 	// for format only, using the same rules as a named certificate override.
 	// This field is required so that every named key entry identifies the key it configures.
+	//
 	Name *string `json:"name,omitempty"`
 	// key specifies the cryptographic parameters for this key. It is required
 	// because keys configured here have no inherited default.
+	//
 	Key *PKIKeyConfigApplyConfiguration `json:"key,omitempty"`
 }
 

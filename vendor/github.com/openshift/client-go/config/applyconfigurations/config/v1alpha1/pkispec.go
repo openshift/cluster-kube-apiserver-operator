@@ -15,6 +15,7 @@ type PKISpecApplyConfiguration struct {
 	// certificateManagement field; exactly one of the two must be set.
 	// This field names a configuration policy; it is unrelated to the X.509
 	// certificate-policies extension.
+	//
 	Certificates *PKICertificatePolicyApplyConfiguration `json:"certificates,omitempty"`
 	// keys optionally configures keys generated outside of any certificate, such as
 	// the bound service-account token signing key. Entries are named and opt-in with no
@@ -23,6 +24,7 @@ type PKISpecApplyConfiguration struct {
 	// Unlike certificates, keys have no resolution chain: a key is either configured
 	// here or it is not, and a component whose key is not configured decides for
 	// itself (an internal default, or an error if it has none).
+	//
 	Keys *PKIKeyPolicyApplyConfiguration `json:"keys,omitempty"`
 	// certificateManagement is the former shape of certificates, a mode union
 	// (Unmanaged/Default/Custom). It is retained only so that clients written against
@@ -32,6 +34,7 @@ type PKISpecApplyConfiguration struct {
 	// RSA key sizes above 4096 bits, which were previously accepted, are now rejected.
 	//
 	// Deprecated: use certificates instead.
+	//
 	CertificateManagement *PKICertificateManagementApplyConfiguration `json:"certificateManagement,omitempty"`
 }
 

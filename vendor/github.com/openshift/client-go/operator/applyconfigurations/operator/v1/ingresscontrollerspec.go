@@ -45,6 +45,7 @@ type IngressControllerSpecApplyConfiguration struct {
 	// level. For the maximum length of the domain value itself, the shortest
 	// possible variant of the prefix and the ingress controller name was considered
 	// for example "router-a."
+	//
 	Domain *string `json:"domain,omitempty"`
 	// httpErrorCodePages specifies a configmap with custom error pages.
 	// The administrator must create this configmap in the openshift-config namespace.
@@ -68,6 +69,7 @@ type IngressControllerSpecApplyConfiguration struct {
 	// HighlyAvailable, respectively.
 	//
 	// These defaults are subject to change.
+	//
 	Replicas *int32 `json:"replicas,omitempty"`
 	// endpointPublishingStrategy is used to publish the ingress controller
 	// endpoints to other networks, enable load balancer integrations, etc.
@@ -85,6 +87,7 @@ type IngressControllerSpecApplyConfiguration struct {
 	// Any other platform types (including None) default to HostNetwork.
 	//
 	// endpointPublishingStrategy cannot be updated.
+	//
 	EndpointPublishingStrategy *EndpointPublishingStrategyApplyConfiguration `json:"endpointPublishingStrategy,omitempty"`
 	// defaultCertificate is a reference to a secret containing the default
 	// certificate served by the ingress controller. When Routes don't specify
@@ -109,22 +112,39 @@ type IngressControllerSpecApplyConfiguration struct {
 	//
 	// The in-use certificate (whether generated or user-specified) will be
 	// automatically integrated with OpenShift's built-in OAuth server.
+	//
 	DefaultCertificate *corev1.LocalObjectReference `json:"defaultCertificate,omitempty"`
 	// namespaceSelector is used to filter the set of namespaces serviced by the
 	// ingress controller. This is useful for implementing shards.
 	//
 	// If unset, the default is no filtering.
+	//
 	NamespaceSelector *metav1.LabelSelectorApplyConfiguration `json:"namespaceSelector,omitempty"`
 	// routeSelector is used to filter the set of Routes serviced by the ingress
 	// controller. This is useful for implementing shards.
 	//
 	// If unset, the default is no filtering.
+	//
 	RouteSelector *metav1.LabelSelectorApplyConfiguration `json:"routeSelector,omitempty"`
 	// nodePlacement enables explicit control over the scheduling of the ingress
 	// controller.
 	//
 	// If unset, defaults are used. See NodePlacement for more details.
+	//
 	NodePlacement *NodePlacementApplyConfiguration `json:"nodePlacement,omitempty"`
+	// resources optionally configures per-replica resources for the router and
+	// haproxy containers independently. At least one container must be configured.
+	// When omitted, the platform is left to choose reasonable defaults, which
+	// are subject to change over time. The current defaults are requests of 25m
+	// CPU and 64Mi memory for router, requests of 100m CPU and 256Mi memory for
+	// haproxy, and no limits for either container.
+	//
+	// The values set here are not validated against what the workload needs;
+	// setting them too low or too high can make the router unavailable, and Red
+	// Hat does not support issues caused by such values. See the request and
+	// limit fields for the specific risks of each. The cluster administrator is
+	// responsible for choosing appropriate values.
+	Resources *IngressControllerResourcesApplyConfiguration `json:"resources,omitempty"`
 	// tlsSecurityProfile specifies settings for TLS connections for ingresscontrollers.
 	//
 	// If unset, the default is based on the apiservers.config.openshift.io/cluster resource.
@@ -134,24 +154,29 @@ type IngressControllerSpecApplyConfiguration struct {
 	// a specification to use the Intermediate profile deployed on release X.Y.Z, an upgrade
 	// to release X.Y.Z+1 may cause a new profile configuration to be applied to the ingress
 	// controller, resulting in a rollout.
+	//
 	TLSSecurityProfile *configv1.TLSSecurityProfile `json:"tlsSecurityProfile,omitempty"`
 	// clientTLS specifies settings for requesting and verifying client
 	// certificates, which can be used to enable mutual TLS for
 	// edge-terminated and reencrypt routes.
+	//
 	ClientTLS *ClientTLSApplyConfiguration `json:"clientTLS,omitempty"`
 	// routeAdmission defines a policy for handling new route claims (for example,
 	// to allow or deny claims across namespaces).
 	//
 	// If empty, defaults will be applied. See specific routeAdmission fields
 	// for details about their defaults.
+	//
 	RouteAdmission *RouteAdmissionPolicyApplyConfiguration `json:"routeAdmission,omitempty"`
 	// logging defines parameters for what should be logged where.  If this
 	// field is empty, operational logs are enabled but access logs are
 	// disabled.
+	//
 	Logging *IngressControllerLoggingApplyConfiguration `json:"logging,omitempty"`
 	// httpHeaders defines policy for HTTP headers.
 	//
 	// If this field is empty, the default values are used.
+	//
 	HTTPHeaders *IngressControllerHTTPHeadersApplyConfiguration `json:"httpHeaders,omitempty"`
 	// httpEmptyRequestsPolicy describes how HTTP connections should be
 	// handled if the connection times out before a request is received.
@@ -170,6 +195,7 @@ type IngressControllerSpecApplyConfiguration struct {
 	// detection and diagnosis of problems.  In addition, these requests may
 	// be caused by port scans, in which case logging empty requests may aid
 	// in detecting intrusion attempts.
+	//
 	HTTPEmptyRequestsPolicy *operatorv1.HTTPEmptyRequestsPolicy `json:"httpEmptyRequestsPolicy,omitempty"`
 	// tuningOptions defines parameters for adjusting the performance of
 	// ingress controller pods. All fields are optional and will use their
@@ -178,12 +204,15 @@ type IngressControllerSpecApplyConfiguration struct {
 	//
 	// Setting fields within tuningOptions is generally not recommended. The
 	// default values are suitable for most configurations.
+	//
 	TuningOptions *IngressControllerTuningOptionsApplyConfiguration `json:"tuningOptions,omitempty"`
 	// unsupportedConfigOverrides allows specifying unsupported
 	// configuration options.  Its use is unsupported.
+	//
 	UnsupportedConfigOverrides *runtime.RawExtension `json:"unsupportedConfigOverrides,omitempty"`
 	// httpCompression defines a policy for HTTP traffic compression.
 	// By default, there is no HTTP compression.
+	//
 	HTTPCompression *HTTPCompressionPolicyApplyConfiguration `json:"httpCompression,omitempty"`
 	// idleConnectionTerminationPolicy maps directly to HAProxy's
 	// idle-close-on-response option and controls whether HAProxy
@@ -248,6 +277,7 @@ type IngressControllerSpecApplyConfiguration struct {
 	// duration (configured via an annotation on the
 	// IngressController resource) in environments with
 	// frequent reloads to prevent resource exhaustion.
+	//
 	IdleConnectionTerminationPolicy *operatorv1.IngressControllerConnectionTerminationPolicy `json:"idleConnectionTerminationPolicy,omitempty"`
 	// closedClientConnectionPolicy controls how the IngressController
 	// behaves when the client closes the TCP connection while the TLS
@@ -284,6 +314,7 @@ type IngressControllerSpecApplyConfiguration struct {
 	//
 	// - Using RSA keys larger than 2048 bits can significantly slow down
 	// TLS computations. Consider using the "Abort" policy to reduce CPU usage.
+	//
 	ClosedClientConnectionPolicy *operatorv1.IngressControllerClosedClientConnectionPolicy `json:"closedClientConnectionPolicy,omitempty"`
 	// haproxyVersion specifies the HAProxy version to use for this
 	// IngressController.
@@ -309,6 +340,7 @@ type IngressControllerSpecApplyConfiguration struct {
 	// If a specific HAProxy version is set and would become unsupported in a
 	// target cluster upgrade, a preflight check will block the cluster upgrade
 	// until this field is updated to unset or a supported version.
+	//
 	HAProxyVersion *operatorv1.HAProxyVersion `json:"haproxyVersion,omitempty"`
 }
 
@@ -379,6 +411,14 @@ func (b *IngressControllerSpecApplyConfiguration) WithRouteSelector(value *metav
 // If called multiple times, the NodePlacement field is set to the value of the last call.
 func (b *IngressControllerSpecApplyConfiguration) WithNodePlacement(value *NodePlacementApplyConfiguration) *IngressControllerSpecApplyConfiguration {
 	b.NodePlacement = value
+	return b
+}
+
+// WithResources sets the Resources field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the Resources field is set to the value of the last call.
+func (b *IngressControllerSpecApplyConfiguration) WithResources(value *IngressControllerResourcesApplyConfiguration) *IngressControllerSpecApplyConfiguration {
+	b.Resources = value
 	return b
 }
 

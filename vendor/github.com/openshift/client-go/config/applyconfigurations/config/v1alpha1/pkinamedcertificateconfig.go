@@ -19,6 +19,7 @@ type PKINamedCertificateConfigApplyConfiguration struct {
 	// "hypershift.openshift.io/").
 	// This field is required so that every named certificate override identifies the
 	// certificate it applies to.
+	//
 	Name *string `json:"name,omitempty"`
 	// PKICertificateConfig holds the overridden parameters for this certificate.
 	PKICertificateConfigApplyConfiguration `json:""`
