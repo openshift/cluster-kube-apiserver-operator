@@ -367,7 +367,7 @@ func bootstrapDefaultConfig(featureGates featuregates.FeatureGate) ([]byte, erro
 		}
 	}
 
-	if err := node.AddAuthorizationModes(defaultConfig, featureGates.Enabled(features.FeatureGateMinimumKubeletVersion)); err != nil {
+	if err := node.AddAuthorizationModes(defaultConfig); err != nil {
 		return nil, err
 	}
 
