@@ -15,9 +15,9 @@ require (
 	github.com/onsi/ginkgo/v2 v2.27.2
 	github.com/onsi/gomega v1.40.0
 	github.com/openshift-eng/openshift-tests-extension v0.0.0-20250804142706-7b3ab438a292
-	github.com/openshift/api v0.0.0-20261109181719-0a8bc04b7618
+	github.com/openshift/api v0.0.0-20261218162120-4e7beddeee61
 	github.com/openshift/build-machinery-go v0.0.0-20260902143904-520f675c892b
-	github.com/openshift/client-go v0.0.0-20261109191322-505de3dc15d7
+	github.com/openshift/client-go v0.0.0-20261218164314-e5b10d028de2
 	github.com/openshift/library-go v0.0.0-20261204193326-b4b59726a7c4
 	github.com/pkg/profile v1.7.0 // indirect
 	github.com/prometheus/client_golang v1.24.0
