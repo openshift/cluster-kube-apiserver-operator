@@ -43,11 +43,12 @@ func EncryptionTypeFromEnv(t testing.TB) configv1.EncryptionType {
 	return configv1.EncryptionType(env)
 }
 
-// dependentEncryptionOperators lists the cluster operators that mirror the
-// cluster-wide encryption configuration from apiservers.config.openshift.io.
-// They roll out asynchronously whenever an encryption e2e test changes the
-// encryption type or forces a key rotation.
-var dependentEncryptionOperators = []string{"authentication", "openshift-apiserver"}
+// dependentEncryptionOperators lists the cluster operators that roll out
+// whenever an encryption e2e test changes the encryption type or forces a key
+// rotation: kube-apiserver (encryption-config NodeInstaller rolls) and the
+// operators that mirror the cluster-wide encryption configuration from
+// apiservers.config.openshift.io.
+var dependentEncryptionOperators = []string{"kube-apiserver", "authentication", "openshift-apiserver"}
 
 // minStableFor is how long the dependent operators must continuously report
 // settled conditions before WaitForDependentEncryptionOperatorsStable returns.
@@ -58,11 +59,9 @@ var dependentEncryptionOperators = []string{"authentication", "openshift-apiserv
 // starts late, because it breaks the window and restarts the wait.
 const minStableFor = 2 * time.Minute
 
-// WaitForDependentEncryptionOperatorsStable waits until the operators that
-// mirror the cluster-wide encryption config (oauth-apiserver behind the
-// authentication operator and openshift-apiserver) finish their rollouts and
-// continuously report Available, not Degraded and not Progressing for at
-// least minStableFor.
+// WaitForDependentEncryptionOperatorsStable waits for the deferred
+// kube-apiserver rollout, then for all encryption operators to continuously
+// report Available, not Degraded and not Progressing for at least minStableFor.
 //
 // The encryption e2e tests only wait for the kube-apiserver migration to
 // complete while the dependent operators keep rolling out after the test
@@ -84,6 +83,7 @@ func WaitForDependentEncryptionOperatorsStable(ctx context.Context, t testing.TB
 	t.Logf("Waiting up to %s for the encryption dependent operators %v to report Available, not Degraded and not Progressing for at least %s, interval = 20s", timeout, dependentEncryptionOperators, minStableFor)
 
 	var lastErr error
+	rolloutObserved := false
 	stableSince := time.Time{}
 	err = wait.PollUntilContextTimeout(ctx, 20*time.Second, timeout, true, func(ctx context.Context) (bool, error) {
 		settled := true
@@ -99,6 +99,9 @@ func WaitForDependentEncryptionOperatorsStable(ctx context.Context, t testing.TB
 			available := configv1helpers.IsStatusConditionTrue(co.Status.Conditions, configv1.OperatorAvailable)
 			degraded := configv1helpers.IsStatusConditionTrue(co.Status.Conditions, configv1.OperatorDegraded)
 			progressing := configv1helpers.IsStatusConditionTrue(co.Status.Conditions, configv1.OperatorProgressing)
+			if name == "kube-apiserver" && progressing {
+				rolloutObserved = true
+			}
 			if !available || degraded || progressing {
 				t.Logf("clusteroperator %s hasn't settled yet: available=%v degraded=%v progressing=%v", name, available, degraded, progressing)
 				settled = false
@@ -106,6 +109,9 @@ func WaitForDependentEncryptionOperatorsStable(ctx context.Context, t testing.TB
 		}
 
 		switch {
+		case !rolloutObserved:
+			t.Log("waiting for deferred kube-apiserver encryption rollout to begin")
+			stableSince = time.Time{}
 		case !settled:
 			// an operator is still rolling (or unreachable), restart the stability window
 			stableSince = time.Time{}
@@ -113,7 +119,7 @@ func WaitForDependentEncryptionOperatorsStable(ctx context.Context, t testing.TB
 			// all operators just settled, start the stability window
 			stableSince = time.Now()
 		}
-		return !stableSince.IsZero() && time.Since(stableSince) >= minStableFor, nil /*done*/
+		return rolloutObserved && !stableSince.IsZero() && time.Since(stableSince) >= minStableFor, nil /*done*/
 	})
-	require.NoError(t, err, "timed out waiting for the encryption dependent operators to become stable, last error: %v", lastErr)
+	require.NoError(t, err, "timed out waiting for the deferred kube-apiserver rollout and encryption operators to become stable, last error: %v", lastErr)
 }

@@ -3,9 +3,11 @@ package e2e_encryption_kms
 import (
 	"context"
 	"testing"
+	"time"
 
 	g "github.com/onsi/ginkgo/v2"
 
+	operatorencryption "github.com/openshift/cluster-kube-apiserver-operator/test/library/encryption"
 	library "github.com/openshift/library-go/test/library/encryption"
 	librarykms "github.com/openshift/library-go/test/library/encryption/kms"
 )
@@ -19,6 +21,10 @@ var _ = g.Describe("[sig-api-machinery] kube-apiserver operator", func() {
 		testKMSEncryptionProvidersMigration(ctx, g.GinkgoTB())
 	})
 
+})
+
+var _ = g.AfterSuite(func(ctx context.Context) {
+	operatorencryption.WaitForDependentEncryptionOperatorsStable(ctx, g.GinkgoTB(), 15*time.Minute)
 })
 
 // testKMSEncryptionOnOff tests KMS encryption on/off cycle across kube-apiserver,
