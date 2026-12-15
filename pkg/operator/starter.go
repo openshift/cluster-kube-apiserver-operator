@@ -377,6 +377,10 @@ func RunOperator(ctx context.Context, controllerContext *controllercmd.Controlle
 				return false, err
 			}
 
+			if ready, err := proxyCredentialsReadinessCheck(ctx, kubeClient, revision); !ready || err != nil {
+				return ready, err
+			}
+
 			return oidcAuthConfigReadinessCheck(ctx, kubeClient, revision)
 		}).
 		ToControllers()
@@ -688,6 +692,65 @@ func installerErrorInjector(operatorClient v1helpers.StaticPodOperatorClient) fu
 	}
 }
 
+// proxyCredentialsReadinessCheck reports a revision ready only if a static pod manifest
+// selecting Secret-backed proxy credentials mode has a complete snapshot of the
+// proxy-credentials Secret in that same revision. The pod manifest and the synced
+// snapshot are written by different controllers, so a manifest selecting secret mode can
+// be captured before the snapshot catches up; publishing such a revision would wedge the
+// node kube-apiserver, whose entrypoint requires the snapshot files. Returning (false, nil)
+// for "not ready yet" is intentional: the revision is not marked ready, no node is rolled,
+// and the platform retries on the next sync loop.
+func proxyCredentialsReadinessCheck(ctx context.Context, kubeClient kubernetes.Interface, revision int32) (bool, error) {
+	podCMName := fmt.Sprintf("kube-apiserver-pod-%d", revision)
+	cm, err := kubeClient.CoreV1().ConfigMaps(operatorclient.TargetNamespace).Get(ctx, podCMName, metav1.GetOptions{})
+	if errors.IsNotFound(err) {
+		klog.Infof("configmap %q not found yet; proxy credentials revision check waiting", podCMName)
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("failed to get configmap %s: %w", podCMName, err)
+	}
+	podData, ok := cm.Data["pod.yaml"]
+	if !ok {
+		return false, fmt.Errorf("configmap %s does not contain pod.yaml", podCMName)
+	}
+	pod, err := resourceread.ReadPodV1([]byte(podData))
+	if err != nil {
+		return false, fmt.Errorf("failed to parse pod from configmap %s: %w", podCMName, err)
+	}
+	mode := ""
+	for _, container := range pod.Spec.Containers {
+		if container.Name != "kube-apiserver" {
+			continue
+		}
+		for _, env := range container.Env {
+			if env.Name == "PROXY_CREDENTIALS_MODE" {
+				mode = env.Value
+			}
+		}
+	}
+	if mode != "secret" {
+		// a legacy-mode manifest uses its inline settings and ignores any snapshot
+		return true, nil
+	}
+	secretName := fmt.Sprintf("proxy-credentials-%d", revision)
+	secret, err := kubeClient.CoreV1().Secrets(operatorclient.TargetNamespace).Get(ctx, secretName, metav1.GetOptions{})
+	if errors.IsNotFound(err) {
+		klog.Infof("proxy credentials snapshot %q not found yet for a revision selecting secret mode; waiting", secretName)
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("failed to get secret %s: %w", secretName, err)
+	}
+	for _, key := range []string{"httpProxy", "httpsProxy", "noProxy"} {
+		if _, ok := secret.Data[key]; !ok {
+			klog.Infof("proxy credentials snapshot %q is missing required key %q; waiting", secretName, key)
+			return false, nil
+		}
+	}
+	return true, nil
+}
+
 // oidcAuthConfigReadinessCheck ensures that an assembled revision referencing an authentication config
 // contains a nonempty auth-config.json before it can be marked ready for deployment.
 func oidcAuthConfigReadinessCheck(ctx context.Context, kubeClient kubernetes.Interface, revision int32) (bool, error) {
@@ -806,6 +869,10 @@ var RevisionSecrets = []revision.RevisionResource{
 	// this needs to be revisioned as certsyncer's kubeconfig isn't wired to be live reloaded, nor will be autorecovery
 	{Name: "localhost-recovery-serving-certkey"},
 	{Name: "localhost-recovery-client-token"},
+
+	// always-present copy of the managed proxy credentials Secret (or an empty
+	// Secret in legacy mode), maintained by the proxy-credentials sync controller
+	{Name: "proxy-credentials"},
 
 	{Name: "webhook-authenticator", Optional: true},
 }
