@@ -129,7 +129,7 @@ func NewConfigObserver(operatorClient v1helpers.StaticPodOperatorClient, kubeInf
 			apiserver.ObserveSendRetryAfterWhileNotReadyOnce,
 			apiserver.ObserveGoawayChance,
 			apiserver.ObserveAdmissionPlugins,
-			apiserver.NewObserveEventTTL(featureGateAccessor),
+			apiserver.ObserveEventTTL,
 			func(listers configobserver.Listers, recorder events.Recorder, existingConfig map[string]interface{}) (observedConfig map[string]interface{}, errs []error) {
 				featureGate, err := featureGateAccessor.CurrentFeatureGates()
 				if err != nil {
