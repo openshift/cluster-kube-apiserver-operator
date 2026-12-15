@@ -39,6 +39,7 @@ import (
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/nodekubeconfigcontroller"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/podsecurityreadinesscontroller"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/proxycredentials"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/resourcesynccontroller"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/sccreconcilecontroller"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/serviceaccountissuercontroller"
@@ -330,6 +331,13 @@ func RunOperator(ctx context.Context, controllerContext *controllercmd.Controlle
 		controllerContext.EventRecorder,
 	)
 
+	proxyCredentialsSync := proxycredentials.NewSyncController(
+		configInformers,
+		kubeInformersForNamespaces,
+		kubeClient,
+		controllerContext.EventRecorder,
+	)
+
 	// don't change any versions until we sync
 	versionRecorder := status.NewVersionGetter()
 	clusterOperator, err := configClient.ConfigV1().ClusterOperators().Get(ctx, "kube-apiserver", metav1.GetOptions{})
@@ -585,6 +593,7 @@ func RunOperator(ctx context.Context, controllerContext *controllercmd.Controlle
 
 	go staticPodControllers.Start(ctx)
 	go resourceSyncController.Run(ctx, 1)
+	go proxyCredentialsSync.Run(ctx, 1)
 	go staticResourceController.Run(ctx, 1)
 	go targetConfigReconciler.Run(ctx, 1)
 	go nodeKubeconfigController.Run(ctx, 1)
