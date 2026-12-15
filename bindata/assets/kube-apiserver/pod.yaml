@@ -82,6 +82,22 @@ spec:
             echo "Failed to acquire lock for kube-apiserver. Please check setup container for details. This is likely kubelet or CRI-O bug."
             exit 1
           }
+          # credentials must never be traced; keep xtrace disabled from here on
+          { set +x; } 2>/dev/null
+          creds=/etc/kubernetes/static-pod-resources/secrets/proxy-credentials
+          if [ "${PROXY_CREDENTIALS_MODE}" = secret ]; then
+            for key in httpProxy httpsProxy noProxy; do
+              if [ ! -r "${creds}/${key}" ]; then
+                echo "Required proxy configuration file is missing or unreadable: ${key}" >&2
+                exit 1
+              fi
+            done
+            HTTP_PROXY="$(cat "${creds}/httpProxy")" || exit 1
+            HTTPS_PROXY="$(cat "${creds}/httpsProxy")" || exit 1
+            NO_PROXY="$(cat "${creds}/noProxy")" || exit 1
+            export HTTP_PROXY HTTPS_PROXY NO_PROXY
+            export http_proxy="${HTTP_PROXY}" https_proxy="${HTTPS_PROXY}" no_proxy="${NO_PROXY}"
+          fi
           if [ -f /etc/kubernetes/static-pod-certs/configmaps/trusted-ca-bundle/ca-bundle.crt ]; then
             echo "Copying system trust bundle ..."
             cp -f /etc/kubernetes/static-pod-certs/configmaps/trusted-ca-bundle/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem

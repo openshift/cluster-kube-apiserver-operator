@@ -18,6 +18,7 @@ import (
 	"github.com/openshift/cluster-kube-apiserver-operator/bindata"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/configobservation/node"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/proxycredentials"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/version"
 	"github.com/openshift/library-go/pkg/controller/factory"
 	"github.com/openshift/library-go/pkg/operator/certrotation"
@@ -326,9 +327,31 @@ func managePods(ctx context.Context, client coreclientv1.ConfigMapsGetter, secre
 		return nil, false, fmt.Errorf("couldn't get the proxy config from observedConfig: %v", err)
 	}
 
+	proxyCredentialsMode, err := proxyCredentialsModeFromObservedConfig(observedConfig)
+	if err != nil {
+		return nil, false, err
+	}
+
 	proxyEnvVars := proxyMapToEnvVars(proxyConfig)
 	for i, container := range required.Spec.Containers {
+		// In secret mode the kube-apiserver entrypoint exports all three proxy
+		// settings from the snapshot delivered via the revision machinery, so
+		// the inline values are never read and are not rendered at all. The
+		// observed values mirror Proxy.status, which may still carry inline
+		// userinfo (the API allows inline credentials alongside
+		// credentialsSecret); copying them into the pod spec would expose the
+		// credentials to anyone with get pods. The other (unmigrated) containers
+		// keep the inline values as today.
+		if container.Name == "kube-apiserver" && proxyCredentialsMode == ProxyCredentialsModeSecret {
+			continue
+		}
 		required.Spec.Containers[i].Env = append(container.Env, proxyEnvVars...)
+	}
+	for i, container := range required.Spec.Containers {
+		if container.Name != "kube-apiserver" {
+			continue
+		}
+		required.Spec.Containers[i].Env = append(container.Env, corev1.EnvVar{Name: "PROXY_CREDENTIALS_MODE", Value: proxyCredentialsMode})
 	}
 
 	if err := kmspluginlifecycle.EnsureKMSPluginSidecarInStaticPodSpec(ctx, &required.Spec, "kube-apiserver", operatorclient.TargetNamespace, "encryption-config", "", "cluster-kube-apiserver-operator", operatorImagePullSpec, secretClient, featureGateAccessor); err != nil {
@@ -565,6 +588,24 @@ func ensureLocalhostRecoverySAToken(ctx context.Context, client coreclientv1.Cor
 	}
 
 	return err
+}
+
+const (
+	ProxyCredentialsModeInline = "inline"
+	ProxyCredentialsModeSecret = "secret"
+)
+
+// proxyCredentialsModeFromObservedConfig reports "secret" when the observed
+// config selects a managed proxy credentials Secret, "inline" otherwise.
+func proxyCredentialsModeFromObservedConfig(observedConfig map[string]interface{}) (string, error) {
+	name, err := proxycredentials.SelectedSecretName(observedConfig)
+	if err != nil {
+		return "", fmt.Errorf("couldn't get the proxy credentials selection from observedConfig: %v", err)
+	}
+	if name == "" {
+		return ProxyCredentialsModeInline, nil
+	}
+	return ProxyCredentialsModeSecret, nil
 }
 
 func proxyMapToEnvVars(proxyConfig map[string]string) []corev1.EnvVar {

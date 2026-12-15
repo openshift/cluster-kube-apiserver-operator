@@ -15,7 +15,7 @@ import (
 	"github.com/openshift/library-go/pkg/operator/configobserver/cloudprovider"
 	"github.com/openshift/library-go/pkg/operator/configobserver/featuregates"
 	nodeobserver "github.com/openshift/library-go/pkg/operator/configobserver/node"
-	"github.com/openshift/library-go/pkg/operator/configobserver/proxy"
+
 	encryption "github.com/openshift/library-go/pkg/operator/encryption/observer"
 	"github.com/openshift/library-go/pkg/operator/events"
 	"github.com/openshift/library-go/pkg/operator/resourcesynccontroller"
@@ -31,6 +31,7 @@ import (
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/configobservation/node"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/configobservation/scheduler"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/proxycredentials"
 )
 
 var FeatureBlacklist sets.Set[configv1.FeatureGateName]
@@ -184,7 +185,7 @@ func NewConfigObserver(operatorClient v1helpers.StaticPodOperatorClient, kubeInf
 			),
 			node.NewMinimumKubeletVersionObserver(featureGateAccessor),
 			node.NewAuthorizationModeObserver(featureGateAccessor),
-			proxy.NewProxyObserveFunc([]string{"targetconfigcontroller", "proxy"}),
+			proxycredentials.NewObserveFunc(),
 			images.ObserveInternalRegistryHostname,
 			images.ObserveExternalRegistryHostnames,
 			images.ObserveAllowedRegistriesForImport,
