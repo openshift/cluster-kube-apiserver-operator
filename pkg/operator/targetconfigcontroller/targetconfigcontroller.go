@@ -18,6 +18,7 @@ import (
 	"github.com/openshift/cluster-kube-apiserver-operator/bindata"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/configobservation/node"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/proxycredentials"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/version"
 	"github.com/openshift/library-go/pkg/controller/factory"
 	"github.com/openshift/library-go/pkg/operator/certrotation"
@@ -331,6 +332,24 @@ func managePods(ctx context.Context, client coreclientv1.ConfigMapsGetter, secre
 		required.Spec.Containers[i].Env = append(container.Env, proxyEnvVars...)
 	}
 
+	// Static pods cannot reference Secret keys, so the credential source is
+	// selected with an explicit marker that the kube-apiserver container's
+	// entrypoint reads from its environment. In "secret" mode the entrypoint
+	// requires the snapshot delivered via the revision machinery and replaces
+	// all three proxy settings; in "inline" mode the inline env vars above
+	// are used as before. Only the main container gets the marker; the other
+	// containers keep today's credential-free env vars.
+	proxyCredentialsMode, err := proxyCredentialsModeFromObservedConfig(observedConfig)
+	if err != nil {
+		return nil, false, err
+	}
+	for i, container := range required.Spec.Containers {
+		if container.Name != "kube-apiserver" {
+			continue
+		}
+		required.Spec.Containers[i].Env = append(container.Env, corev1.EnvVar{Name: "PROXY_CREDENTIALS_MODE", Value: proxyCredentialsMode})
+	}
+
 	if err := kmspluginlifecycle.EnsureKMSPluginSidecarInStaticPodSpec(ctx, &required.Spec, "kube-apiserver", operatorclient.TargetNamespace, "encryption-config", "", "cluster-kube-apiserver-operator", operatorImagePullSpec, secretClient, featureGateAccessor); err != nil {
 		return nil, false, fmt.Errorf("failed to add KMS plugin to pod spec: %w", err)
 	}
@@ -565,6 +584,24 @@ func ensureLocalhostRecoverySAToken(ctx context.Context, client coreclientv1.Cor
 	}
 
 	return err
+}
+
+const (
+	ProxyCredentialsModeInline = "inline"
+	ProxyCredentialsModeSecret = "secret"
+)
+
+// proxyCredentialsModeFromObservedConfig reports "secret" when the observed
+// config selects a managed proxy credentials Secret, "inline" otherwise.
+func proxyCredentialsModeFromObservedConfig(observedConfig map[string]interface{}) (string, error) {
+	name, err := proxycredentials.SelectedSecretName(observedConfig)
+	if err != nil {
+		return "", fmt.Errorf("couldn't get the proxy credentials selection from observedConfig: %v", err)
+	}
+	if name == "" {
+		return ProxyCredentialsModeInline, nil
+	}
+	return ProxyCredentialsModeSecret, nil
 }
 
 func proxyMapToEnvVars(proxyConfig map[string]string) []corev1.EnvVar {

@@ -27,12 +27,17 @@ import (
 
 	"github.com/ghodss/yaml"
 	"github.com/openshift/api/annotations"
+	"github.com/openshift/api/features"
+
+	configv1 "github.com/openshift/api/config/v1"
 	kubecontrolplanev1 "github.com/openshift/api/kubecontrolplane/v1"
 	operatorv1 "github.com/openshift/api/operator/v1"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
+	"github.com/openshift/library-go/pkg/operator/configobserver/featuregates"
 	"github.com/openshift/library-go/pkg/operator/events"
 	"github.com/openshift/library-go/pkg/operator/resource/resourcemerge"
 	"github.com/stretchr/testify/require"
+	clocktesting "k8s.io/utils/clock/testing"
 )
 
 var codec = scheme.Codecs.LegacyCodec(scheme.Scheme.PrioritizedVersionsAllGroups()...)
@@ -1368,6 +1373,121 @@ func TestCheckEndpointsBindIPFromConfig(t *testing.T) {
 
 			require.NoError(t, err)
 			require.Equal(t, test.expectedIP, ip)
+		})
+	}
+}
+
+func TestProxyCredentialsModeFromObservedConfig(t *testing.T) {
+	tests := []struct {
+		name         string
+		observed     string
+		expectedMode string
+	}{
+		{
+			name:         "no credentials secret selected",
+			observed:     `{"targetconfigcontroller":{"proxy":{"HTTP_PROXY":"http://proxy.example.com:3128"}}}`,
+			expectedMode: ProxyCredentialsModeInline,
+		},
+		{
+			name:         "credentials secret selected",
+			observed:     `{"targetconfigcontroller":{"proxyCredentialsSecret":"proxy-credentials","proxy":{"HTTP_PROXY":"http://proxy.example.com:3128"}}}`,
+			expectedMode: ProxyCredentialsModeSecret,
+		},
+		{
+			name:         "empty observed config",
+			observed:     `{}`,
+			expectedMode: ProxyCredentialsModeInline,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			observed := map[string]interface{}{}
+			if err := yaml.Unmarshal([]byte(tc.observed), &observed); err != nil {
+				t.Fatal(err)
+			}
+			mode, err := proxyCredentialsModeFromObservedConfig(observed)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if mode != tc.expectedMode {
+				t.Fatalf("expected mode %q, got %q", tc.expectedMode, mode)
+			}
+		})
+	}
+}
+
+func TestManagePodsRendersProxyCredentialsModeOnMainContainerOnly(t *testing.T) {
+	tests := []struct {
+		name         string
+		observed     string
+		expectedMode string
+	}{
+		{
+			name:         "legacy mode",
+			observed:     `{"targetconfigcontroller":{"proxy":{"HTTP_PROXY":"http://proxy.example.com:3128","NO_PROXY":".cluster.local"}}}`,
+			expectedMode: ProxyCredentialsModeInline,
+		},
+		{
+			name:         "secret-backed mode",
+			observed:     `{"targetconfigcontroller":{"proxyCredentialsSecret":"proxy-credentials","proxy":{"HTTP_PROXY":"http://proxy.example.com:3128","NO_PROXY":".cluster.local"}}}`,
+			expectedMode: ProxyCredentialsModeSecret,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			fakeClient := fake.NewSimpleClientset()
+			recorder := events.NewInMemoryRecorder("test", clocktesting.NewFakePassiveClock(time.Now()))
+			operatorSpec := &operatorv1.StaticPodOperatorSpec{
+				OperatorSpec: operatorv1.OperatorSpec{
+					ObservedConfig: runtime.RawExtension{Raw: []byte(tc.observed)},
+				},
+			}
+			featureGateAccessor := featuregates.NewHardcodedFeatureGateAccess(nil, []configv1.FeatureGateName{features.FeatureGateKMSEncryption})
+			requiredConfig, _, err := managePods(context.Background(), fakeClient.CoreV1(), fakeClient.CoreV1(), featureGateAccessor, func() (bool, error) { return false, nil }, recorder, operatorSpec, "image", "operator-image", "1.0.0")
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			pod := &corev1.Pod{}
+			if err := yaml.Unmarshal([]byte(requiredConfig.Data["pod.yaml"]), pod); err != nil {
+				t.Fatalf("failed to parse rendered pod.yaml: %v", err)
+			}
+
+			envOf := func(name string) map[string]corev1.EnvVar {
+				for _, c := range pod.Spec.Containers {
+					if c.Name == name {
+						out := map[string]corev1.EnvVar{}
+						for _, e := range c.Env {
+							out[e.Name] = e
+						}
+						return out
+					}
+				}
+				return nil
+			}
+
+			main := envOf("kube-apiserver")
+			if main == nil {
+				t.Fatal("kube-apiserver container not found")
+			}
+			if e, ok := main["PROXY_CREDENTIALS_MODE"]; !ok || e.Value != tc.expectedMode {
+				t.Fatalf("expected PROXY_CREDENTIALS_MODE=%q on the kube-apiserver container, got %+v", tc.expectedMode, e)
+			}
+			// the inline env vars are still injected verbatim
+			if e, ok := main["HTTP_PROXY"]; !ok || e.Value != "http://proxy.example.com:3128" {
+				t.Fatalf("expected inline HTTP_PROXY to be preserved, got %+v", e)
+			}
+
+			for _, other := range []string{"kube-apiserver-cert-syncer", "kube-apiserver-insecure-readyz", "kube-apiserver-check-endpoints"} {
+				env := envOf(other)
+				if env == nil {
+					t.Fatalf("container %q not found", other)
+				}
+				if _, ok := env["PROXY_CREDENTIALS_MODE"]; ok {
+					t.Fatalf("expected PROXY_CREDENTIALS_MODE to be absent on container %q", other)
+				}
+			}
 		})
 	}
 }
