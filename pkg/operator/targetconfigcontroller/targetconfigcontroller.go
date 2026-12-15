@@ -327,21 +327,25 @@ func managePods(ctx context.Context, client coreclientv1.ConfigMapsGetter, secre
 		return nil, false, fmt.Errorf("couldn't get the proxy config from observedConfig: %v", err)
 	}
 
-	proxyEnvVars := proxyMapToEnvVars(proxyConfig)
-	for i, container := range required.Spec.Containers {
-		required.Spec.Containers[i].Env = append(container.Env, proxyEnvVars...)
-	}
-
-	// Static pods cannot reference Secret keys, so the credential source is
-	// selected with an explicit marker that the kube-apiserver container's
-	// entrypoint reads from its environment. In "secret" mode the entrypoint
-	// requires the snapshot delivered via the revision machinery and replaces
-	// all three proxy settings; in "inline" mode the inline env vars above
-	// are used as before. Only the main container gets the marker; the other
-	// containers keep today's credential-free env vars.
 	proxyCredentialsMode, err := proxyCredentialsModeFromObservedConfig(observedConfig)
 	if err != nil {
 		return nil, false, err
+	}
+
+	proxyEnvVars := proxyMapToEnvVars(proxyConfig)
+	for i, container := range required.Spec.Containers {
+		// In secret mode the kube-apiserver entrypoint exports all three proxy
+		// settings from the snapshot delivered via the revision machinery, so
+		// the inline values are never read and are not rendered at all. The
+		// observed values mirror Proxy.status, which may still carry inline
+		// userinfo (the API allows inline credentials alongside
+		// credentialsSecret); copying them into the pod spec would expose the
+		// credentials to anyone with get pods. The other (unmigrated) containers
+		// keep the inline values as today.
+		if container.Name == "kube-apiserver" && proxyCredentialsMode == ProxyCredentialsModeSecret {
+			continue
+		}
+		required.Spec.Containers[i].Env = append(container.Env, proxyEnvVars...)
 	}
 	for i, container := range required.Spec.Containers {
 		if container.Name != "kube-apiserver" {

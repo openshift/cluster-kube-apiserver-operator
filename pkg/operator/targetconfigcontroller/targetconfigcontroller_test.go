@@ -1474,9 +1474,20 @@ func TestManagePodsRendersProxyCredentialsModeOnMainContainerOnly(t *testing.T) 
 			if e, ok := main["PROXY_CREDENTIALS_MODE"]; !ok || e.Value != tc.expectedMode {
 				t.Fatalf("expected PROXY_CREDENTIALS_MODE=%q on the kube-apiserver container, got %+v", tc.expectedMode, e)
 			}
-			// the inline env vars are still injected verbatim
-			if e, ok := main["HTTP_PROXY"]; !ok || e.Value != "http://proxy.example.com:3128" {
-				t.Fatalf("expected inline HTTP_PROXY to be preserved, got %+v", e)
+			if tc.expectedMode == ProxyCredentialsModeSecret {
+				// inline proxy env vars are not rendered into the main container in
+				// secret mode; they may carry inline credentials and the entrypoint
+				// exports the real values from the snapshot
+				for _, name := range []string{"HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"} {
+					if _, ok := main[name]; ok {
+						t.Fatalf("expected inline %s to be absent on the kube-apiserver container in secret mode", name)
+					}
+				}
+			} else {
+				// legacy mode keeps the inline values verbatim
+				if e, ok := main["HTTP_PROXY"]; !ok || e.Value != "http://proxy.example.com:3128" {
+					t.Fatalf("expected inline HTTP_PROXY to be preserved, got %+v", e)
+				}
 			}
 
 			for _, other := range []string{"kube-apiserver-cert-syncer", "kube-apiserver-insecure-readyz", "kube-apiserver-check-endpoints"} {
@@ -1486,6 +1497,10 @@ func TestManagePodsRendersProxyCredentialsModeOnMainContainerOnly(t *testing.T) 
 				}
 				if _, ok := env["PROXY_CREDENTIALS_MODE"]; ok {
 					t.Fatalf("expected PROXY_CREDENTIALS_MODE to be absent on container %q", other)
+				}
+				// the other (unmigrated) containers keep the inline values as today
+				if e, ok := env["HTTP_PROXY"]; !ok || e.Value != "http://proxy.example.com:3128" {
+					t.Fatalf("expected inline HTTP_PROXY on container %q, got %+v", other, e)
 				}
 			}
 		})
