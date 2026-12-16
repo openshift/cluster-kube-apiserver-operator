@@ -18,66 +18,58 @@ import (
 func TestPodSecurityViolationController(t *testing.T) {
 	userFields := []metav1.ManagedFieldsEntry{{
 		Manager: "kubectl-edit",
-		FieldsV1: &metav1.FieldsV1{
-			Raw: []byte(`{
-				"f:metadata": {
-					"f:labels": {
-						"f:pod-security.kubernetes.io/audit": {},
-						"f:pod-security.kubernetes.io/audit-version": {},
-						"f:pod-security.kubernetes.io/warn": {},
-						"f:pod-security.kubernetes.io/warn-version": {}
-					}
+		FieldsV1: metav1.NewFieldsV1(`{
+			"f:metadata": {
+				"f:labels": {
+					"f:pod-security.kubernetes.io/audit": {},
+					"f:pod-security.kubernetes.io/audit-version": {},
+					"f:pod-security.kubernetes.io/warn": {},
+					"f:pod-security.kubernetes.io/warn-version": {}
 				}
-			}`),
-		},
+			}
+		}`),
 	}}
 
 	mixedFields := []metav1.ManagedFieldsEntry{
 		{
 			Manager: "kubectl-edit",
-			FieldsV1: &metav1.FieldsV1{
-				Raw: []byte(`{
-					"f:metadata": {
-						"f:labels": {
-							"f:pod-security.kubernetes.io/warn": {},
-							"f:pod-security.kubernetes.io/warn-version": {}
-						}
+			FieldsV1: metav1.NewFieldsV1(`{
+				"f:metadata": {
+					"f:labels": {
+						"f:pod-security.kubernetes.io/warn": {},
+						"f:pod-security.kubernetes.io/warn-version": {}
 					}
-				}`),
-			},
+				}
+			}`),
 			Operation: metav1.ManagedFieldsOperationApply,
 		},
 		{
 			Manager: "pod-security-admission-label-synchronization-controller",
-			FieldsV1: &metav1.FieldsV1{
-				Raw: []byte(`{
-					"f:metadata": {
-						"f:labels": {
-							"f:pod-security.kubernetes.io/audit": {},
-							"f:pod-security.kubernetes.io/audit-version": {}
-						}
-					}
-				}`),
-			},
-			Operation: metav1.ManagedFieldsOperationApply,
-		},
-	}
-
-	syncFields := []metav1.ManagedFieldsEntry{{
-		Manager: "pod-security-admission-label-synchronization-controller",
-		FieldsV1: &metav1.FieldsV1{
-			Raw: []byte(`{
+			FieldsV1: metav1.NewFieldsV1(`{
 				"f:metadata": {
-					"f:annotations": {
-						"f:security.openshift.io/MinimallySufficientPodSecurityStandard": {}
-					},
 					"f:labels": {
 						"f:pod-security.kubernetes.io/audit": {},
 						"f:pod-security.kubernetes.io/audit-version": {}
 					}
 				}
 			}`),
+			Operation: metav1.ManagedFieldsOperationApply,
 		},
+	}
+
+	syncFields := []metav1.ManagedFieldsEntry{{
+		Manager: "pod-security-admission-label-synchronization-controller",
+		FieldsV1: metav1.NewFieldsV1(`{
+			"f:metadata": {
+				"f:annotations": {
+					"f:security.openshift.io/MinimallySufficientPodSecurityStandard": {}
+				},
+				"f:labels": {
+					"f:pod-security.kubernetes.io/audit": {},
+					"f:pod-security.kubernetes.io/audit-version": {}
+				}
+			}
+		}`),
 		Operation: metav1.ManagedFieldsOperationApply,
 	}}
 
