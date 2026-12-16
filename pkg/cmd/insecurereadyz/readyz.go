@@ -13,7 +13,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 	"golang.org/x/sys/unix"
-	"k8s.io/apiserver/pkg/server"
+	"k8s.io/apiserver/pkg/server/signals"
 	"k8s.io/klog/v2"
 )
 
@@ -105,7 +105,7 @@ func (r *readyzOpts) Run() error {
 	})
 
 	shutdownCtx, cancel := context.WithCancel(context.Background())
-	shutdownHandler := server.SetupSignalHandler()
+	shutdownHandler := signals.SetupSignalHandler()
 
 	addr := fmt.Sprintf("0.0.0.0:%d", r.insecurePort)
 	klog.Infof("Listening on %s", addr)

@@ -19,16 +19,14 @@ var managedFields = []metav1.ManagedFieldsEntry{
 	{
 		Manager:   syncerControllerName,
 		Operation: "Apply",
-		FieldsV1: &metav1.FieldsV1{
-			Raw: []byte(
-				fmt.Sprintf(`{"f:metadata":{"f:annotations":{"f:%s":{}},"f:labels":{"f:%s":{},"f:%s":{},"f:%s":{}}}}`,
-					securityv1.MinimallySufficientPodSecurityStandard,
-					psapi.WarnLevelLabel,
-					psapi.AuditLevelLabel,
-					psapi.EnforceLevelLabel,
-				),
+		FieldsV1: metav1.NewFieldsV1(
+			fmt.Sprintf(`{"f:metadata":{"f:annotations":{"f:%s":{}},"f:labels":{"f:%s":{},"f:%s":{},"f:%s":{}}}}`,
+				securityv1.MinimallySufficientPodSecurityStandard,
+				psapi.WarnLevelLabel,
+				psapi.AuditLevelLabel,
+				psapi.EnforceLevelLabel,
 			),
-		},
+		),
 	},
 }
 
