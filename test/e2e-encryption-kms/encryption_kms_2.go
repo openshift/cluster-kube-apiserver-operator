@@ -11,15 +11,18 @@ import (
 )
 
 var _ = g.Describe("[sig-api-machinery] kube-apiserver operator", func() {
-	g.It("TestKMSEncryptionKMSToKMSMigration [OCPFeatureGate:KMSEncryption][Serial][Timeout:120m][Suite:encryption-kms-2]", func(ctx context.Context) {
+	g.It("TestKMSEncryptionKMSToKMSMigration [OCPFeatureGate:KMSEncryption][Serial][Timeout:150m][Suite:encryption-kms-2]", func(ctx context.Context) {
+		deferKMSOperatorStabilityCheck()
 		testKMSEncryptionKMSToKMSMigration(ctx, g.GinkgoTB())
 	})
 
-	g.It("TestKMSPreflightDeploy [OCPFeatureGate:KMSEncryption][Serial][Timeout:120m][Suite:encryption-kms-2]", func(ctx context.Context) {
+	g.It("TestKMSPreflightDeploy [OCPFeatureGate:KMSEncryption][Serial][Timeout:150m][Suite:encryption-kms-2]", func(ctx context.Context) {
+		deferKMSOperatorStabilityCheck()
 		testKMSPreflightDeploy(ctx, g.GinkgoTB())
 	})
 
-	g.It("TestKMSEncryptionInPlaceUpdate [OCPFeatureGate:KMSEncryption][Serial][Timeout:120m][Suite:encryption-kms-2]", func(ctx context.Context) {
+	g.It("TestKMSEncryptionInPlaceUpdate [OCPFeatureGate:KMSEncryption][Serial][Timeout:150m][Suite:encryption-kms-2]", func(ctx context.Context) {
+		deferKMSOperatorStabilityCheck()
 		testKMSEncryptionInPlaceUpdate(ctx, g.GinkgoTB())
 	})
 })
