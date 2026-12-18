@@ -18,7 +18,7 @@ require (
 	github.com/openshift/api v0.0.0-20261109181719-0a8bc04b7618
 	github.com/openshift/build-machinery-go v0.0.0-20260902143904-520f675c892b
 	github.com/openshift/client-go v0.0.0-20261109191322-505de3dc15d7
-	github.com/openshift/library-go v0.0.0-20261204193326-b4b59726a7c4
+	github.com/openshift/library-go v0.0.0-20261218075402-4caa7a983294
 	github.com/pkg/profile v1.7.0 // indirect
 	github.com/prometheus/client_golang v1.24.0
 	github.com/spf13/cobra v1.10.2
