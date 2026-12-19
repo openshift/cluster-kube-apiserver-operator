@@ -1,0 +1,79 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-aggregator-client-signer
+description: |
+  Verifies ordinal self-healing when "<definition>-0" already exists with a thumbprint matching the backing Secret, but the SigningCertificateDefinition has no status (nextSigningCertificateOrdinal defaults to 0): the controller does not create a duplicate SigningCertificate and applies status.nextSigningCertificateOrdinal equal to 1.
+name: heal-stale-ordinal
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-aggregator-client-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-aggregator-client-signer
+  resourceVersion: "100"
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:secret:
+          f:name: {}
+          f:namespace: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+spec:
+  secret:
+    namespace: openshift-kube-apiserver-operator
+    name: aggregator-client-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificates/openshift-kube-apiserver-operator-aggregator-client-signer-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificate
+metadata:
+  name: openshift-kube-apiserver-operator-aggregator-client-signer-0
+spec:
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-aggregator-client-signer
+  thumbprint: e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+
+---------------------------------------
+Content-Location: /api/v1/namespaces/openshift-kube-apiserver-operator/secrets/aggregator-client-signer
+Content-Type: application/yaml
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: aggregator-client-signer
+  namespace: openshift-kube-apiserver-operator
+type: kubernetes.io/tls
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJaVENDQVF5Z0F3SUJBZ0lVUnlkZThQY3FFQnZ3Q1psQTJJTnY3MU84YnVjd0NnWUlLb1pJemowRUF3SXcKR1RFWE1CVUdBMVVFQXd3T2RHVnpkQzF6YVdkdVpYSXRkakV3SGhjTk1qWXhNakV4TWpJd09ERXpXaGNOTXpZeApNakE0TWpJd09ERXpXakFaTVJjd0ZRWURWUVFEREE1MFpYTjBMWE5wWjI1bGNpMTJNVEJaTUJNR0J5cUdTTTQ5CkFnRUdDQ3FHU000OUF3RUhBMElBQk5TQWh1K2JEdkNjWkRmTXBjK1hiSXhid3NZWm1ETU9OTTVCN2lTL2Fvb0sKQm5lMlhLMkNicms1M0V6RnEyb09Da0xsNzZQZW9JdTJNQjBIaEVZRjBOV2pNakF3TUIwR0ExVWREZ1FXQkJTUgpiV1BJdG0vY0VmZGlVUENlMDdZZGFSTVkyakFQQmdOVkhSTUJBZjhFQlRBREFRSC9NQW9HQ0NxR1NNNDlCQU1DCkEwY0FNRVFDSUJOUk9UVWtjZlhrSDdGN3NMVXJYWS9QVVdVYXRUSUNnc0lKcXVQM3ovZXFBaUJETC9wNGN4Y0MKNEpaeEtyZkZ1M3FxV3lIZGdKZW8yVUNyREFBQ1o0OVY1UT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-aggregator-client-signer/status?fieldManager=signing-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-aggregator-client-signer
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-aggregator-client-signer
+  resourceVersion: "100"
+status:
+  nextSigningCertificateOrdinal: 1
+
+-----------------------------------------
