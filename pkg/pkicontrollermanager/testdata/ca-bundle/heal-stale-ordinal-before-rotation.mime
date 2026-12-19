@@ -1,0 +1,95 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-aggregator-client-ca
+description: |
+  With a rotation pending and instance 0 already cached, the controller first repairs the stale next ordinal to 1 and defers creation until a later sync.
+name: heal-stale-ordinal-before-rotation
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  resourceVersion: "101"
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-config-managed
+    name: kube-apiserver-aggregator-client-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-aggregator-client-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundles/openshift-config-managed-kube-apiserver-aggregator-client-ca-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca-0
+spec:
+  caBundleDefinition:
+    name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  certificateThumbprints:
+  - e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+  thumbprint: ceab52e0a1c6faee817d1af8941d94b21dc2cd425280edd1fa5609c60478643f
+
+---------------------------------------
+Content-Location: /api/v1/namespaces/openshift-config-managed/configmaps/kube-apiserver-aggregator-client-ca
+Content-Type: application/yaml
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-apiserver-aggregator-client-ca
+  namespace: openshift-config-managed
+data:
+  ca-bundle.crt: |
+    -----BEGIN CERTIFICATE-----
+    MIIBZTCCAQygAwIBAgIUHJhVCi6yUzFtlV1lmtSpqt4x9oQwCgYIKoZIzj0EAwIw
+    GTEXMBUGA1UEAwwOdGVzdC1zaWduZXItdjIwHhcNMjYxMjExMjIwODEzWhcNMzYx
+    MjA4MjIwODEzWjAZMRcwFQYDVQQDDA50ZXN0LXNpZ25lci12MjBZMBMGByqGSM49
+    AgEGCCqGSM49AwEHA0IABL+a0lSh/iJ5sx1wcWpoRClx24wVRAkHtHkkHOi9Ma9y
+    cL8lySvEIC/EEyJTEi02+gfUwO6t3uWPpX406LQV3kmjMjAwMB0GA1UdDgQWBBSu
+    /bJr8dBzpcPkEpDiaebsNYOMuTAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49BAMC
+    A0cAMEQCIGAqwmHnvd1O3Rhy1P2KlNfuABj6JvecSfTvKpdd9HOnAiAO2kB5GRGy
+    /EQA+kKpLCLRBaGxU8RC+ADJsygSDJ10VQ==
+    -----END CERTIFICATE-----
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca/status?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-aggregator-client-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  resourceVersion: "101"
+status:
+  nextCABundleOrdinal: 1
+
+-----------------------------------------

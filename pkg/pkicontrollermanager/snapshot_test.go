@@ -27,7 +27,9 @@ import (
 func TestPKIControllerManagerSnapshots(t *testing.T) {
 	suites := []string{
 		"signing-certificate-definition",
+		"ca-bundle-definition",
 		"signing-certificate",
+		"ca-bundle",
 	}
 
 	discovery := pkiDiscovery(t)

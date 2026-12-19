@@ -1,0 +1,632 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-aggregator-client-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-client-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-server-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kubelet-serving-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-aggregator-client-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-client-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-etcd-serving-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-kube-apiserver-server-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-kubelet-serving-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-kube-control-plane-signer-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-loadbalancer-serving-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-localhost-recovery-serving-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-localhost-serving-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-node-system-admin-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-service-network-serving-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-csr-controller-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-controller-manager-operator-csr-controller-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-controller-manager-operator-csr-controller-signer-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-controller-manager-operator-csr-signer-ca
+description: |
+  Verifies that when all 20 static CABundleDefinition resources already exist with matching spec.configMap, spec.sources, and managedFields owned by ca-bundle-definition-controller, the controller performs no mutations.
+name: noop-in-sync
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-csr-controller-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-csr-controller-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-config-managed
+    name: csr-controller-ca
+  sources:
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-kube-controller-manager-operator-csr-controller-ca
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-config-managed
+    name: kube-apiserver-aggregator-client-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-aggregator-client-signer
+status:
+  nextCABundleOrdinal: 2
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-client-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-client-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-config-managed
+    name: kube-apiserver-client-ca
+  sources:
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-kube-apiserver-client-ca
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-server-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-server-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-config-managed
+    name: kube-apiserver-server-ca
+  sources:
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-kube-apiserver-kube-apiserver-server-ca
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kubelet-serving-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kubelet-serving-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-config-managed
+    name: kubelet-serving-ca
+  sources:
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-kube-apiserver-kubelet-serving-ca
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-aggregator-client-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-aggregator-client-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver
+    name: aggregator-client-ca
+  sources:
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-client-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-client-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver
+    name: client-ca
+  sources:
+  - type: ConfigMap
+    configMap:
+      namespace: openshift-config
+      name: admin-kubeconfig-client-ca
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-config-managed-csr-controller-ca
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-kube-apiserver-operator-kube-control-plane-signer-ca
+  - type: ConfigMap
+    configMap:
+      namespace: openshift-kube-apiserver
+      name: user-client-ca
+  - type: ConfigMap
+    configMap:
+      namespace: openshift-config-managed
+      name: kubelet-bootstrap-kubeconfig
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-kube-apiserver-operator-node-system-admin-ca
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-etcd-serving-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-etcd-serving-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver
+    name: etcd-serving-ca
+  sources:
+  - type: ConfigMap
+    configMap:
+      namespace: openshift-config
+      name: etcd-serving-ca
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-kube-apiserver-server-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-kube-apiserver-server-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver
+    name: kube-apiserver-server-ca
+  sources:
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-kube-apiserver-operator-loadbalancer-serving-ca
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-kube-apiserver-operator-localhost-serving-ca
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-kube-apiserver-operator-service-network-serving-ca
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-kube-apiserver-operator-localhost-recovery-serving-ca
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-kubelet-serving-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-kubelet-serving-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver
+    name: kubelet-serving-ca
+  sources:
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-config-managed-csr-controller-ca
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver-operator
+    name: kube-apiserver-to-kubelet-client-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-kube-control-plane-signer-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-kube-control-plane-signer-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver-operator
+    name: kube-control-plane-signer-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-kube-control-plane-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-loadbalancer-serving-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-loadbalancer-serving-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver-operator
+    name: loadbalancer-serving-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-loadbalancer-serving-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-localhost-recovery-serving-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-localhost-recovery-serving-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver-operator
+    name: localhost-recovery-serving-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-localhost-recovery-serving-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-localhost-serving-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-localhost-serving-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver-operator
+    name: localhost-serving-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-localhost-serving-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-node-system-admin-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-node-system-admin-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver-operator
+    name: node-system-admin-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-node-system-admin-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-service-network-serving-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-service-network-serving-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver-operator
+    name: service-network-serving-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-service-network-serving-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-controller-manager-operator-csr-controller-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-controller-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-controller-manager-operator
+    name: csr-controller-ca
+  sources:
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-kube-controller-manager-operator-csr-signer-ca
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-kube-controller-manager-operator-csr-controller-signer-ca
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-controller-manager-operator-csr-controller-signer-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-controller-signer-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-controller-manager-operator
+    name: csr-controller-signer-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-controller-manager-operator-csr-signer-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-controller-manager-operator-csr-signer-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-signer-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-controller-manager-operator
+    name: csr-signer-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-controller-manager-operator-csr-signer
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-controller-manager-operator-csr-signer-signer
+
+-----------------------------------------

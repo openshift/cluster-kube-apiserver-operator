@@ -20,6 +20,7 @@ import (
 	"github.com/openshift/library-go/pkg/operator/events"
 
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/cabundledefinition"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/informers"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/signingcertificatedefinition"
 )
@@ -76,6 +77,160 @@ func intermediateSigningCertDef(secretNamespace, secretName, issuerNamespace, is
 	return def
 }
 
+// StaticCABundleDefinitions is the static set of kube-apiserver CA bundle
+// ConfigMaps managed by CertRotationController, TargetConfigController, and
+// ResourceSyncController, correlated with their upstream signers, nested CA
+// bundles, and raw ConfigMaps.
+var StaticCABundleDefinitions = []pkiv1.CABundleDefinition{
+	// Direct signer CA bundles (certrotationcontroller.go)
+	caBundleFromSigner(
+		operatorclient.GlobalMachineSpecifiedConfigNamespace, "kube-apiserver-aggregator-client-ca",
+		operatorclient.OperatorNamespace, "aggregator-client-signer",
+	),
+	caBundleFromSigner(
+		operatorclient.OperatorNamespace, "kube-apiserver-to-kubelet-client-ca",
+		operatorclient.OperatorNamespace, "kube-apiserver-to-kubelet-signer",
+	),
+	caBundleFromSigner(
+		operatorclient.OperatorNamespace, "localhost-serving-ca",
+		operatorclient.OperatorNamespace, "localhost-serving-signer",
+	),
+	caBundleFromSigner(
+		operatorclient.OperatorNamespace, "service-network-serving-ca",
+		operatorclient.OperatorNamespace, "service-network-serving-signer",
+	),
+	caBundleFromSigner(
+		operatorclient.OperatorNamespace, "loadbalancer-serving-ca",
+		operatorclient.OperatorNamespace, "loadbalancer-serving-signer",
+	),
+	caBundleFromSigner(
+		operatorclient.OperatorNamespace, "localhost-recovery-serving-ca",
+		operatorclient.OperatorNamespace, "localhost-recovery-serving-signer",
+	),
+	caBundleFromSigner(
+		operatorclient.OperatorNamespace, "kube-control-plane-signer-ca",
+		operatorclient.OperatorNamespace, "kube-control-plane-signer",
+	),
+	caBundleFromSigner(
+		operatorclient.OperatorNamespace, "node-system-admin-ca",
+		operatorclient.OperatorNamespace, "node-system-admin-signer",
+	),
+
+	// Combined CA bundles (targetconfigcontroller.go)
+	caBundleDef(
+		operatorclient.TargetNamespace, "kube-apiserver-server-ca",
+		caBundleSourceFromDef(operatorclient.OperatorNamespace, "loadbalancer-serving-ca"),
+		caBundleSourceFromDef(operatorclient.OperatorNamespace, "localhost-serving-ca"),
+		caBundleSourceFromDef(operatorclient.OperatorNamespace, "service-network-serving-ca"),
+		caBundleSourceFromDef(operatorclient.OperatorNamespace, "localhost-recovery-serving-ca"),
+	),
+	caBundleDef(
+		operatorclient.TargetNamespace, "client-ca",
+		caBundleSourceFromConfigMap(operatorclient.GlobalUserSpecifiedConfigNamespace, "admin-kubeconfig-client-ca"),
+		caBundleSourceFromDef(operatorclient.GlobalMachineSpecifiedConfigNamespace, "csr-controller-ca"),
+		caBundleSourceFromDef(operatorclient.OperatorNamespace, "kube-apiserver-to-kubelet-client-ca"),
+		caBundleSourceFromDef(operatorclient.OperatorNamespace, "kube-control-plane-signer-ca"),
+		caBundleSourceFromConfigMap(operatorclient.TargetNamespace, "user-client-ca"),
+		caBundleSourceFromConfigMap(operatorclient.GlobalMachineSpecifiedConfigNamespace, "kubelet-bootstrap-kubeconfig"),
+		caBundleSourceFromDef(operatorclient.OperatorNamespace, "node-system-admin-ca"),
+	),
+
+	// Synced CA bundles (resourcesynccontroller.go)
+	caBundleDef(
+		operatorclient.TargetNamespace, "aggregator-client-ca",
+		caBundleSourceFromDef(operatorclient.GlobalMachineSpecifiedConfigNamespace, "kube-apiserver-aggregator-client-ca"),
+	),
+	caBundleDef(
+		operatorclient.GlobalMachineSpecifiedConfigNamespace, "kube-apiserver-client-ca",
+		caBundleSourceFromDef(operatorclient.TargetNamespace, "client-ca"),
+	),
+	caBundleDef(
+		operatorclient.GlobalMachineSpecifiedConfigNamespace, "kube-apiserver-server-ca",
+		caBundleSourceFromDef(operatorclient.TargetNamespace, "kube-apiserver-server-ca"),
+	),
+	caBundleDef(
+		operatorclient.TargetNamespace, "etcd-serving-ca",
+		caBundleSourceFromConfigMap(operatorclient.GlobalUserSpecifiedConfigNamespace, "etcd-serving-ca"),
+	),
+	caBundleDef(
+		operatorclient.TargetNamespace, "kubelet-serving-ca",
+		caBundleSourceFromDef(operatorclient.GlobalMachineSpecifiedConfigNamespace, "csr-controller-ca"),
+	),
+	caBundleDef(
+		operatorclient.GlobalMachineSpecifiedConfigNamespace, "kubelet-serving-ca",
+		caBundleSourceFromDef(operatorclient.TargetNamespace, "kubelet-serving-ca"),
+	),
+
+	// kube-controller-manager CSR CA bundles (cluster-kube-controller-manager-operator)
+	caBundleFromSigner(
+		kcmOperatorNamespace, "csr-controller-signer-ca",
+		kcmOperatorNamespace, "csr-signer-signer",
+	),
+	// ManageCSRIntermediateCABundle copies the full chain from the operator-namespace
+	// csr-signer Secret, so the bundle contains both the intermediate and its root.
+	caBundleDef(
+		kcmOperatorNamespace, "csr-signer-ca",
+		caBundleSourceFromSigner(kcmOperatorNamespace, "csr-signer"),
+		caBundleSourceFromSigner(kcmOperatorNamespace, "csr-signer-signer"),
+	),
+	caBundleDef(
+		kcmOperatorNamespace, "csr-controller-ca",
+		caBundleSourceFromDef(kcmOperatorNamespace, "csr-signer-ca"),
+		caBundleSourceFromDef(kcmOperatorNamespace, "csr-controller-signer-ca"),
+	),
+	caBundleDef(
+		operatorclient.GlobalMachineSpecifiedConfigNamespace, "csr-controller-ca",
+		caBundleSourceFromDef(kcmOperatorNamespace, "csr-controller-ca"),
+	),
+}
+
+func caBundleDef(cmNamespace, cmName string, sources ...pkiv1.CABundleDefinitionSource) pkiv1.CABundleDefinition {
+	return pkiv1.CABundleDefinition{
+		ObjectMeta: metav1.ObjectMeta{
+			Name: definitionName(cmNamespace, cmName),
+		},
+		Spec: &pkiv1.CABundleDefinitionSpec{
+			ConfigMap: &pkiv1.ConfigMapReference{
+				Namespace: cmNamespace,
+				Name:      cmName,
+			},
+			Sources: sources,
+		},
+	}
+}
+
+func caBundleFromSigner(cmNamespace, cmName, signerNamespace, signerName string) pkiv1.CABundleDefinition {
+	return caBundleDef(cmNamespace, cmName, caBundleSourceFromSigner(signerNamespace, signerName))
+}
+
+func caBundleSourceFromSigner(signerNamespace, signerName string) pkiv1.CABundleDefinitionSource {
+	return pkiv1.CABundleDefinitionSource{
+		Type: pkiv1.CABundleDefinitionSourceTypeSigningCertificateDefinition,
+		SigningCertificateDefinition: &pkiv1.SigningCertificateDefinitionReference{
+			Name: definitionName(signerNamespace, signerName),
+		},
+	}
+}
+
+func caBundleSourceFromDef(cmNamespace, cmName string) pkiv1.CABundleDefinitionSource {
+	return pkiv1.CABundleDefinitionSource{
+		Type: pkiv1.CABundleDefinitionSourceTypeCABundleDefinition,
+		CABundleDefinition: &pkiv1.CABundleDefinitionReference{
+			Name: definitionName(cmNamespace, cmName),
+		},
+	}
+}
+
+func caBundleSourceFromConfigMap(cmNamespace, cmName string) pkiv1.CABundleDefinitionSource {
+	return pkiv1.CABundleDefinitionSource{
+		Type: pkiv1.CABundleDefinitionSourceTypeConfigMap,
+		ConfigMap: &pkiv1.ConfigMapReference{
+			Namespace: cmNamespace,
+			Name:      cmName,
+		},
+	}
+}
+
 // InformerFactory is a minimal lifecycle interface satisfied by standard
 // Kubernetes informer factories and library-go namespaced informer factories.
 type InformerFactory interface {
@@ -93,6 +248,7 @@ type ControllerInput struct {
 	EventRecorder                       events.Recorder
 	Clock                               clock.PassiveClock
 	StaticSigningCertificateDefinitions []pkiv1.SigningCertificateDefinition
+	StaticCABundleDefinitions           []pkiv1.CABundleDefinition
 }
 
 // NewControllerInputFromControllerContext builds ControllerInput from a live
@@ -112,6 +268,7 @@ func NewControllerInputFromControllerContext(controllerContext *controllercmd.Co
 		EventRecorder:                       controllerContext.EventRecorder,
 		Clock:                               controllerContext.Clock,
 		StaticSigningCertificateDefinitions: StaticSigningCertificateDefinitions,
+		StaticCABundleDefinitions:           StaticCABundleDefinitions,
 	}, nil
 }
 
@@ -138,6 +295,7 @@ func NewControllerInputFromRESTConfigAndClient(
 		EventRecorder:                       eventRecorder,
 		Clock:                               clk,
 		StaticSigningCertificateDefinitions: StaticSigningCertificateDefinitions,
+		StaticCABundleDefinitions:           StaticCABundleDefinitions,
 	}, nil
 }
 
@@ -167,7 +325,11 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 	pkiInformers := pkiinformers.NewSharedInformerFactory(input.PKIClient, 10*time.Minute)
 	kubeInformers := informers.NewSingleObjectKubeInformers(input.KubeClient, 10*time.Minute)
 
-	controllers := make([]factory.Controller, 0, len(input.StaticSigningCertificateDefinitions))
+	controllers := make(
+		[]factory.Controller,
+		0,
+		len(input.StaticSigningCertificateDefinitions)+len(input.StaticCABundleDefinitions),
+	)
 
 	for _, def := range input.StaticSigningCertificateDefinitions {
 		var spec pkiv1.SigningCertificateDefinitionSpec
@@ -186,6 +348,27 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 		)
 		if err != nil {
 			return nil, fmt.Errorf("failed to construct %s for %q: %w", signingcertificatedefinition.ControllerName, def.Name, err)
+		}
+		controllers = append(controllers, ctrl)
+	}
+
+	for _, def := range input.StaticCABundleDefinitions {
+		var spec pkiv1.CABundleDefinitionSpec
+		if def.Spec != nil {
+			spec = *def.Spec
+		}
+		ctrl, err := cabundledefinition.NewCABundleDefinitionController(
+			ControllerInstancePrefix,
+			def.Name,
+			spec,
+			pkiInformers.Pki().V1().CABundleDefinitions(),
+			pkiInformers.Pki().V1().CABundles(),
+			kubeInformers,
+			input.PKIClient.PkiV1(),
+			input.EventRecorder,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to construct %s for %q: %w", cabundledefinition.ControllerName, def.Name, err)
 		}
 		controllers = append(controllers, ctrl)
 	}

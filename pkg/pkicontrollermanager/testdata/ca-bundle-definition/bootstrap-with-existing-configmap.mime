@@ -1,0 +1,56 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-aggregator-client-ca
+description: |
+  Verifies that when a static CABundleDefinition does not yet exist but its backing ConfigMap already contains a valid ca-bundle.crt, the controller only applies the missing CABundleDefinition and does not create a CABundle or call ApplyStatus before the definition exists.
+name: bootstrap-with-existing-configmap
+
+---------------------------------------
+Content-Location: /api/v1/namespaces/openshift-config-managed/configmaps/kube-apiserver-aggregator-client-ca
+Content-Type: application/yaml
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-apiserver-aggregator-client-ca
+  namespace: openshift-config-managed
+data:
+  ca-bundle.crt: |
+    -----BEGIN CERTIFICATE-----
+    MIIBZTCCAQygAwIBAgIURyde8PcqEBvwCZlA2INv71O8bucwCgYIKoZIzj0EAwIw
+    GTEXMBUGA1UEAwwOdGVzdC1zaWduZXItdjEwHhcNMjYxMjExMjIwODEzWhcNMzYx
+    MjA4MjIwODEzWjAZMRcwFQYDVQQDDA50ZXN0LXNpZ25lci12MTBZMBMGByqGSM49
+    AgEGCCqGSM49AwEHA0IABNSAhu+bDvCcZDfMpc+XbIxbwsYZmDMONM5B7iS/aooK
+    Bne2XK2Cbrk53EzFq2oOCkLl76PeoIu2MB0HhEYF0NWjMjAwMB0GA1UdDgQWBBSR
+    bWPItm/cEfdiUPCe07YdaRMY2jAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49BAMC
+    A0cAMEQCIBNROTUkcfXkH7F7sLUrXY/PUWUatTICgsIJquP3z/eqAiBDL/p4cxcC
+    4JZxKrfFu3qqWyHdgJeo2UCrDAACZ49V5Q==
+    -----END CERTIFICATE-----
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-aggregator-client-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+spec:
+  configMap:
+    name: kube-apiserver-aggregator-client-ca
+    namespace: openshift-config-managed
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-aggregator-client-signer
+    type: SigningCertificateDefinition
+
+-----------------------------------------
