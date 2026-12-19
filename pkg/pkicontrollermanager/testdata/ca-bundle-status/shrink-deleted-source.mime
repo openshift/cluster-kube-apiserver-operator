@@ -1,0 +1,108 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-ca-bundle-controller
+description: |
+  Verifies that when a CABundle previously attributed two thumbprints in status.sources and one of the referenced upstream SigningCertificates is deleted, ca-bundle-controller reapplies status.sources containing only the remaining attributed thumbprint.
+name: shrink-deleted-source
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-node-system-admin-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-node-system-admin-ca
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver-operator
+    name: node-system-admin-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-node-system-admin-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundles/openshift-kube-apiserver-operator-node-system-admin-ca-1
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-kube-apiserver-operator-node-system-admin-ca-1
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:sources:
+          k:{"thumbprint":"18e276f2d7ff3b3b0da55c2584f655c4ca17eca650f42c7e837f21cbab52722f"}:
+            .: {}
+            f:references: {}
+            f:thumbprint: {}
+          k:{"thumbprint":"e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4"}:
+            .: {}
+            f:references: {}
+            f:thumbprint: {}
+    manager: ca-bundle-controller
+    operation: Apply
+    subresource: status
+spec:
+  caBundleDefinition:
+    name: openshift-kube-apiserver-operator-node-system-admin-ca
+  certificateThumbprints:
+  - 18e276f2d7ff3b3b0da55c2584f655c4ca17eca650f42c7e837f21cbab52722f
+  - e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+  thumbprint: c4f426667e98c9a6a1562b68d6456e1e2b5651aa4878cb135d03e4f05cb0a20d
+status:
+  sources:
+  - references:
+    - signingCertificate:
+        name: openshift-kube-apiserver-operator-node-system-admin-signer-1
+      type: SigningCertificate
+    thumbprint: 18e276f2d7ff3b3b0da55c2584f655c4ca17eca650f42c7e837f21cbab52722f
+  - references:
+    - signingCertificate:
+        name: openshift-kube-apiserver-operator-node-system-admin-signer-0
+      type: SigningCertificate
+    thumbprint: e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificates/openshift-kube-apiserver-operator-node-system-admin-signer-1
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificate
+metadata:
+  name: openshift-kube-apiserver-operator-node-system-admin-signer-1
+spec:
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-node-system-admin-signer
+  thumbprint: 18e276f2d7ff3b3b0da55c2584f655c4ca17eca650f42c7e837f21cbab52722f
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundles/openshift-kube-apiserver-operator-node-system-admin-ca-1/status?fieldManager=ca-bundle-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-controller
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-kube-apiserver-operator-node-system-admin-ca-1
+status:
+  sources:
+  - references:
+    - signingCertificate:
+        name: openshift-kube-apiserver-operator-node-system-admin-signer-1
+      type: SigningCertificate
+    thumbprint: 18e276f2d7ff3b3b0da55c2584f655c4ca17eca650f42c7e837f21cbab52722f
+
+-----------------------------------------

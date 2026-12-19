@@ -1,0 +1,56 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-leaf-certificate-controller
+description: |
+  Verifies that when neither an embedded issuer chain nor the upstream signer Secret is available to verify the leaf certificate signature, leaf-certificate-controller leaves status.issuer omitted and performs no mutations.
+name: noop-unknown-issuer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-aggregator-client
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-aggregator-client
+spec:
+  secret:
+    namespace: openshift-kube-apiserver
+    name: aggregator-client
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-aggregator-client-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/leafcertificates/openshift-kube-apiserver-aggregator-client-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificate
+metadata:
+  name: openshift-kube-apiserver-aggregator-client-0
+spec:
+  algorithm: ECDSA-P-256
+  leafCertificateDefinition:
+    name: openshift-kube-apiserver-aggregator-client
+  thumbprint: 65dc425b7afd6c6dd696cee75db9a12fb16f5c381c7a496ecaca064ea3371d57
+
+---------------------------------------
+Content-Location: /api/v1/namespaces/openshift-kube-apiserver/secrets/aggregator-client
+Content-Type: application/yaml
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: aggregator-client
+  namespace: openshift-kube-apiserver
+type: kubernetes.io/tls
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJiakNDQVJTZ0F3SUJBZ0lVUnpsTXBWU0wyZ200S1E2cW5KWTc2VHlPVnBJd0NnWUlLb1pJemowRUF3SXcKRkRFU01CQUdBMVVFQXd3SmRHVnpkQzFqWVMweE1CNFhEVEkyTVRJeE5UQXhNREl5TjFvWERUTTJNVEl4TWpBeApNREl5TjFvd0ZqRVVNQklHQTFVRUF3d0xkR1Z6ZEMxc1pXRm1MVEV3V1RBVEJnY3Foa2pPUFFJQkJnZ3Foa2pPClBRTUJCd05DQUFTNXJnbENiT1Z3UkE2RUpob08wYXFOdHhGL0l4YzAyMFdlcy93NnlBZHVOSFRoalM3SnA4OXYKZUhsclNWNDhJbFFYdVh4SmxFQ0k2c1BxbE1OcUpGOFVvMEl3UURBZEJnTlZIUTRFRmdRVXQwSXpmRDN6bU9VMApIbHdTUTJjMWVyNFRzNjB3SHdZRFZSMGpCQmd3Rm9BVThPRi9sTVJwWjJETHpUbWZqbTZEY3ZMSWlxSXdDZ1lJCktvWkl6ajBFQXdJRFNBQXdSUUlnSWhNck5qUERnaUI2dm96L1dUTmlOczdSdGozQ3hncklLYmZUYTNuZ3ppUUMKSVFDTWJ5Vkp0SHYrVDFEYkJSV0NVeW4rMjRpREVjTi80NzN4QXNNdGFVMTFaUT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+
+-----------------------------------------

@@ -1,0 +1,99 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-ca-bundle-controller
+description: |
+  Verifies that when all previously attributed upstream sources of a CABundle are deleted while another field manager owns status.conditions, ca-bundle-controller applies an empty SSA status configuration for its own field manager to clear status.sources (without sending an invalid empty sources list) and leaves the foreign status.conditions untouched.
+name: clear-all-deleted-sources
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+spec:
+  configMap:
+    namespace: openshift-config-managed
+    name: kube-apiserver-aggregator-client-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-aggregator-client-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundles/openshift-config-managed-kube-apiserver-aggregator-client-ca-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca-0
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:sources:
+          k:{"thumbprint":"e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4"}:
+            .: {}
+            f:references: {}
+            f:thumbprint: {}
+    manager: ca-bundle-controller
+    operation: Apply
+    subresource: status
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"Ready"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: other-condition-controller
+    operation: Apply
+    subresource: status
+spec:
+  caBundleDefinition:
+    name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  certificateThumbprints:
+  - e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+  thumbprint: ceab52e0a1c6faee817d1af8941d94b21dc2cd425280edd1fa5609c60478643f
+status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: Observed
+    reason: Ready
+    status: "True"
+    type: Ready
+  sources:
+  - references:
+    - signingCertificate:
+        name: openshift-kube-apiserver-operator-aggregator-client-signer-0
+      type: SigningCertificate
+    thumbprint: e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundles/openshift-config-managed-kube-apiserver-aggregator-client-ca-0/status?fieldManager=ca-bundle-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-controller
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca-0
+
+-----------------------------------------
