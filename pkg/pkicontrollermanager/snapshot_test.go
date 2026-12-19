@@ -3,15 +3,19 @@ package pkicontrollermanager_test
 import (
 	"context"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 
 	apidiscoveryv2 "k8s.io/api/apidiscovery/v2"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/labels"
 
 	pkiv1 "github.com/openshift/api/pki/v1"
+	"github.com/openshift/library-go/pkg/controller/factory"
 
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/signingcertificate"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/test/snapshotjournal"
 )
 
@@ -30,6 +34,7 @@ func TestPKIControllerManagerSnapshots(t *testing.T) {
 		"ca-bundle-definition",
 		"leaf-certificate-definition",
 		"signing-certificate",
+		"signing-certificate-status",
 		"ca-bundle",
 		"leaf-certificate",
 		"all-controllers",
@@ -72,9 +77,33 @@ func assemblePKIControllerManager(ctx context.Context, env *snapshotjournal.Env)
 		informers = append(informers, inf)
 	}
 
+	signingCertCtrlName := factory.ControllerInstanceName(pkicontrollermanager.ControllerInstancePrefix, signingcertificate.ControllerName)
+
+	adapted := make([]snapshotjournal.NamedSync, 0, len(controllerSet.Controllers))
+	for _, ctrl := range controllerSet.Controllers {
+		switch snapshotjournal.ControllerName(ctrl) {
+		case signingCertCtrlName:
+			lister := controllerSet.PKIInformers.Pki().V1().SigningCertificates().Lister()
+			adapted = append(adapted, snapshotjournal.AdaptKeyedController(ctrl, func() ([]string, error) {
+				items, err := lister.List(labels.Everything())
+				if err != nil {
+					return nil, err
+				}
+				names := make([]string, 0, len(items))
+				for _, item := range items {
+					names = append(names, item.Name)
+				}
+				sort.Strings(names)
+				return names, nil
+			}))
+		default:
+			adapted = append(adapted, snapshotjournal.AdaptController(ctrl))
+		}
+	}
+
 	return &snapshotjournal.Assembly{
 		Informers:   informers,
-		Controllers: snapshotjournal.AdaptControllers(controllerSet.Controllers...),
+		Controllers: adapted,
 	}, nil
 }
 

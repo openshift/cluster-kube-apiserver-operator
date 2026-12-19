@@ -1,0 +1,83 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-signing-certificate-controller
+description: |
+  The signer Secret contains a CA whose subject matches the intermediate certificate's issuer, but its public key does not verify the certificate's signature. With no issuer previously recorded, the controller sends no status patch.
+name: noop-signer-matching-name-wrong-key
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-controller-manager-csr-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-controller-manager-csr-signer
+spec:
+  issuer:
+    name: openshift-kube-controller-manager-operator-csr-signer-signer
+  secret:
+    namespace: openshift-kube-controller-manager
+    name: csr-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-controller-manager-operator-csr-signer-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-signer-signer
+spec:
+  secret:
+    namespace: openshift-kube-controller-manager-operator
+    name: csr-signer-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificates/openshift-kube-controller-manager-csr-signer-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificate
+metadata:
+  name: openshift-kube-controller-manager-csr-signer-0
+  resourceVersion: "100"
+spec:
+  algorithm: ECDSA-P-256
+  signingCertificateDefinition:
+    name: openshift-kube-controller-manager-csr-signer
+  thumbprint: 83e5920f05e0869b288c887b889005f79da138274dd5d895bd490aa2eae54351
+
+---------------------------------------
+Content-Location: /api/v1/namespaces/openshift-kube-controller-manager-operator/secrets/csr-signer-signer
+Content-Type: application/yaml
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: csr-signer-signer
+  namespace: openshift-kube-controller-manager-operator
+type: kubernetes.io/tls
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJiRENDQVJPZ0F3SUJBZ0lVTlpZczdtRkYxYWhuME1KekgySnV5eEZGUVYwd0NnWUlLb1pJemowRUF3SXcKSkRFaU1DQUdBMVVFQXhNWmRHVnpkQzFqYzNJdGMybG5ibVZ5TFhOcFoyNWxjaTEyTVRBZUZ3MHlOVEF4TURFdwpNREF3TURCYUZ3MHpOakF4TURFd01EQXdNREJhTUNReElqQWdCZ05WQkFNVEdYUmxjM1F0WTNOeUxYTnBaMjVsCmNpMXphV2R1WlhJdGRqRXdXVEFUQmdjcWhrak9QUUlCQmdncWhrak9QUU1CQndOQ0FBVEFwajlOdTRJaTNJTzkKc0FRRXVNeHc1VW9iWWx6K3M2RUFRSTBHRFh2cDdFTkI3T0ZjbW1pSk1zNnlCWWExWWdJYkkvODI4ZStEYXNUbgpTMFdEZ1ZzeG95TXdJVEFQQmdOVkhSTUJBZjhFQlRBREFRSC9NQTRHQTFVZER3RUIvd1FFQXdJQkJqQUtCZ2dxCmhrak9QUVFEQWdOSEFEQkVBaUFFM1dld0hrdnRRbEVqWWtJTklsc0VTMlplSmxuSmY0M0pDa0lsaW93bzJBSWcKQVo4NUN2STJZaHRjTVJUSEVsb3ZVb2FsNjRLSkxqa0xDa2lJZmN3QXJwVT0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+
+---------------------------------------
+Content-Location: /api/v1/namespaces/openshift-kube-controller-manager/secrets/csr-signer
+Content-Type: application/yaml
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: csr-signer
+  namespace: openshift-kube-controller-manager
+type: kubernetes.io/tls
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJsRENDQVRtZ0F3SUJBZ0lCWlRBS0JnZ3Foa2pPUFFRREFqQWtNU0l3SUFZRFZRUURFeGwwWlhOMExXTnoKY2kxemFXZHVaWEl0YzJsbmJtVnlMWFl4TUI0WERUSTJNVEl4TVRJeU1EQXdNRm9YRFRNMk1USXdPREl5TURBdwpNRm93SFRFYk1Ca0dBMVVFQXhNU2RHVnpkQzFqYzNJdGMybG5ibVZ5TFhZeE1Ga3dFd1lIS29aSXpqMENBUVlJCktvWkl6ajBEQVFjRFFnQUVUWWVQR2pxUE1WNnFLRERISTJoeU5XTlRBRzIrZ21RWndMYzJLczEwcCtxTWY4azAKWXNJNTZCVXkyb0Q4S090QXFPT0hldTVHaTBrQU1GMWdlWUh1SHFOak1HRXdEZ1lEVlIwUEFRSC9CQVFEQWdLRQpNQThHQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGRURqVHdMdlpqMU85RmlSNG4rbWwrQlNMQzlUCk1COEdBMVVkSXdRWU1CYUFGT0xCSTFqSXozY2pvbjBvMVljWTh1aEdCWjhPTUFvR0NDcUdTTTQ5QkFNQ0Ewa0EKTUVZQ0lRRFhWZ05ldU5sTDhCaUdPSG91LzhHZE5ibEdnajRHODFuSG41V2c0TWpLcXdJaEFPV1BGWDdxR1I2RwppMW9TUVB6em1TTFREemFiakxkYzZPT2NCOHQwNk8zMAotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+
+-----------------------------------------
