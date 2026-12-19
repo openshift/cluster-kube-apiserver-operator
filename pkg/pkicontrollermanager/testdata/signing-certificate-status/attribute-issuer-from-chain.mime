@@ -1,0 +1,73 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-signing-certificate-controller
+description: |
+  Verifies status.issuer resolution for an intermediate SigningCertificate from an embedded certificate chain in tls.crt when no upstream root SigningCertificate is cached: signing-certificate-controller verifies the signature against the chain issuer cert and applies status.issuer.thumbprint with status.issuer.signingCertificate omitted.
+name: attribute-issuer-from-chain
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-controller-manager-operator-csr-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-signer
+spec:
+  issuer:
+    name: openshift-kube-controller-manager-operator-csr-signer-signer
+  secret:
+    namespace: openshift-kube-controller-manager-operator
+    name: csr-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificates/openshift-kube-controller-manager-operator-csr-signer-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificate
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-signer-0
+  resourceVersion: "100"
+spec:
+  algorithm: ECDSA-P-256
+  signingCertificateDefinition:
+    name: openshift-kube-controller-manager-operator-csr-signer
+  thumbprint: 83e5920f05e0869b288c887b889005f79da138274dd5d895bd490aa2eae54351
+
+---------------------------------------
+Content-Location: /api/v1/namespaces/openshift-kube-controller-manager-operator/secrets/csr-signer
+Content-Type: application/yaml
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: csr-signer
+  namespace: openshift-kube-controller-manager-operator
+type: kubernetes.io/tls
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJsRENDQVRtZ0F3SUJBZ0lCWlRBS0JnZ3Foa2pPUFFRREFqQWtNU0l3SUFZRFZRUURFeGwwWlhOMExXTnoKY2kxemFXZHVaWEl0YzJsbmJtVnlMWFl4TUI0WERUSTJNVEl4TVRJeU1EQXdNRm9YRFRNMk1USXdPREl5TURBdwpNRm93SFRFYk1Ca0dBMVVFQXhNU2RHVnpkQzFqYzNJdGMybG5ibVZ5TFhZeE1Ga3dFd1lIS29aSXpqMENBUVlJCktvWkl6ajBEQVFjRFFnQUVUWWVQR2pxUE1WNnFLRERISTJoeU5XTlRBRzIrZ21RWndMYzJLczEwcCtxTWY4azAKWXNJNTZCVXkyb0Q4S090QXFPT0hldTVHaTBrQU1GMWdlWUh1SHFOak1HRXdEZ1lEVlIwUEFRSC9CQVFEQWdLRQpNQThHQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGRURqVHdMdlpqMU85RmlSNG4rbWwrQlNMQzlUCk1COEdBMVVkSXdRWU1CYUFGT0xCSTFqSXozY2pvbjBvMVljWTh1aEdCWjhPTUFvR0NDcUdTTTQ5QkFNQ0Ewa0EKTUVZQ0lRRFhWZ05ldU5sTDhCaUdPSG91LzhHZE5ibEdnajRHODFuSG41V2c0TWpLcXdJaEFPV1BGWDdxR1I2RwppMW9TUVB6em1TTFREemFiakxkYzZPT2NCOHQwNk8zMAotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCi0tLS0tQkVHSU4gQ0VSVElGSUNBVEUtLS0tLQpNSUlCZURDQ0FSK2dBd0lCQWdJQkFUQUtCZ2dxaGtqT1BRUURBakFrTVNJd0lBWURWUVFERXhsMFpYTjBMV056CmNpMXphV2R1WlhJdGMybG5ibVZ5TFhZeE1CNFhEVEkyTVRJeE1USXlNREF3TUZvWERUTTJNVEl3T0RJeU1EQXcKTUZvd0pERWlNQ0FHQTFVRUF4TVpkR1Z6ZEMxamMzSXRjMmxuYm1WeUxYTnBaMjVsY2kxMk1UQlpNQk1HQnlxRwpTTTQ5QWdFR0NDcUdTTTQ5QXdFSEEwSUFCQ0o0c1M1Qkl6NGFub0NNTGRWUUFObHlhSmdSLzc2b3NuVGRkdjc2CndoZHNsTXFTV2ZSY0NiWDRXQ1pNUDVKYkl0ZHE2NG91MmZoOWo2eE5hN0JGVUcyalFqQkFNQTRHQTFVZER3RUIKL3dRRUF3SUNoREFQQmdOVkhSTUJBZjhFQlRBREFRSC9NQjBHQTFVZERnUVdCQlRpd1NOWXlNOTNJNko5S05XSApHUExvUmdXZkRqQUtCZ2dxaGtqT1BRUURBZ05IQURCRUFpQXowYUZibXZJQ0lKMkxuNjJCWmdmL2ZiVUZlcWdBCmluL0xWTThZQzZMWjJ3SWdaWmZvMUxNK1hhNFZzZTZmUzgrNkdMSWhOL2dDaXdJZFVsN0J2SVNrWWt3PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/signingcertificates/openshift-kube-controller-manager-operator-csr-signer-0/status?fieldManager=signing-certificate-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-signing-certificate-controller
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificate
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-signer-0
+  resourceVersion: "100"
+status:
+  issuer:
+    thumbprint: 9fa8356ebd5005ef57a136059660399b3243bc8f3206b03fdc9681952c715cf7
+
+-----------------------------------------
