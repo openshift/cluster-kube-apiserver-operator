@@ -20,6 +20,7 @@ import (
 	"github.com/openshift/library-go/pkg/operator/events"
 
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/cabundle"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/cabundledefinition"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/leafcertificatedefinition"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/informers"
@@ -404,7 +405,7 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 	controllers := make(
 		[]factory.Controller,
 		0,
-		len(input.StaticSigningCertificateDefinitions)+len(input.StaticCABundleDefinitions)+len(input.StaticLeafCertificateDefinitions)+1,
+		len(input.StaticSigningCertificateDefinitions)+len(input.StaticCABundleDefinitions)+len(input.StaticLeafCertificateDefinitions)+2,
 	)
 
 	for _, def := range input.StaticSigningCertificateDefinitions {
@@ -482,6 +483,23 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 		)
 		if err != nil {
 			return nil, fmt.Errorf("failed to construct %s: %w", signingcertificate.ControllerName, err)
+		}
+		controllers = append(controllers, ctrl)
+	}
+
+	if len(input.StaticCABundleDefinitions) > 0 {
+		ctrl, err := cabundle.NewCABundleController(
+			ControllerInstancePrefix,
+			pkiInformers.Pki().V1().CABundleDefinitions(),
+			pkiInformers.Pki().V1().CABundles(),
+			pkiInformers.Pki().V1().SigningCertificates(),
+			kubeInformers.ConfigMapsInformer(),
+			kubeInformers.ConfigMapLister(),
+			input.PKIClient.PkiV1(),
+			input.EventRecorder,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to construct %s: %w", cabundle.ControllerName, err)
 		}
 		controllers = append(controllers, ctrl)
 	}
