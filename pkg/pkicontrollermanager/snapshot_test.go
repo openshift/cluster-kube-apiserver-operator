@@ -15,6 +15,7 @@ import (
 	"github.com/openshift/library-go/pkg/controller/factory"
 
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/cabundle"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/signingcertificate"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/test/snapshotjournal"
 )
@@ -36,6 +37,7 @@ func TestPKIControllerManagerSnapshots(t *testing.T) {
 		"signing-certificate",
 		"signing-certificate-status",
 		"ca-bundle",
+		"ca-bundle-status",
 		"leaf-certificate",
 		"all-controllers",
 	}
@@ -78,12 +80,27 @@ func assemblePKIControllerManager(ctx context.Context, env *snapshotjournal.Env)
 	}
 
 	signingCertCtrlName := factory.ControllerInstanceName(pkicontrollermanager.ControllerInstancePrefix, signingcertificate.ControllerName)
+	caBundleCtrlName := factory.ControllerInstanceName(pkicontrollermanager.ControllerInstancePrefix, cabundle.ControllerName)
 
 	adapted := make([]snapshotjournal.NamedSync, 0, len(controllerSet.Controllers))
 	for _, ctrl := range controllerSet.Controllers {
 		switch snapshotjournal.ControllerName(ctrl) {
 		case signingCertCtrlName:
 			lister := controllerSet.PKIInformers.Pki().V1().SigningCertificates().Lister()
+			adapted = append(adapted, snapshotjournal.AdaptKeyedController(ctrl, func() ([]string, error) {
+				items, err := lister.List(labels.Everything())
+				if err != nil {
+					return nil, err
+				}
+				names := make([]string, 0, len(items))
+				for _, item := range items {
+					names = append(names, item.Name)
+				}
+				sort.Strings(names)
+				return names, nil
+			}))
+		case caBundleCtrlName:
+			lister := controllerSet.PKIInformers.Pki().V1().CABundles().Lister()
 			adapted = append(adapted, snapshotjournal.AdaptKeyedController(ctrl, func() ([]string, error) {
 				items, err := lister.List(labels.Everything())
 				if err != nil {
