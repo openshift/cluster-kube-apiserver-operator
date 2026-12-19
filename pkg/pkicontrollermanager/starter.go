@@ -22,10 +22,11 @@ import (
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/cabundle"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/cabundledefinition"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/leafcertificate"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/leafcertificatedefinition"
-	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/informers"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/signingcertificate"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/signingcertificatedefinition"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/informers"
 )
 
 const (
@@ -405,7 +406,7 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 	controllers := make(
 		[]factory.Controller,
 		0,
-		len(input.StaticSigningCertificateDefinitions)+len(input.StaticCABundleDefinitions)+len(input.StaticLeafCertificateDefinitions)+2,
+		len(input.StaticSigningCertificateDefinitions)+len(input.StaticCABundleDefinitions)+len(input.StaticLeafCertificateDefinitions)+3,
 	)
 
 	for _, def := range input.StaticSigningCertificateDefinitions {
@@ -500,6 +501,24 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 		)
 		if err != nil {
 			return nil, fmt.Errorf("failed to construct %s: %w", cabundle.ControllerName, err)
+		}
+		controllers = append(controllers, ctrl)
+	}
+
+	if len(input.StaticLeafCertificateDefinitions) > 0 {
+		ctrl, err := leafcertificate.NewLeafCertificateController(
+			ControllerInstancePrefix,
+			pkiInformers.Pki().V1().LeafCertificateDefinitions(),
+			pkiInformers.Pki().V1().LeafCertificates(),
+			pkiInformers.Pki().V1().SigningCertificateDefinitions(),
+			pkiInformers.Pki().V1().SigningCertificates(),
+			kubeInformers.SecretsInformer(),
+			kubeInformers.SecretLister(),
+			input.PKIClient.PkiV1(),
+			input.EventRecorder,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to construct %s: %w", leafcertificate.ControllerName, err)
 		}
 		controllers = append(controllers, ctrl)
 	}
