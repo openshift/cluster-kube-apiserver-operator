@@ -21,6 +21,7 @@ import (
 
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/cabundledefinition"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/leafcertificatedefinition"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/informers"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/signingcertificatedefinition"
 )
@@ -231,6 +232,77 @@ func caBundleSourceFromConfigMap(cmNamespace, cmName string) pkiv1.CABundleDefin
 	}
 }
 
+// StaticLeafCertificateDefinitions is the static set of kube-apiserver leaf
+// certificate Secrets managed by CertRotationController, correlated with their
+// upstream SigningCertificateDefinition signers.
+var StaticLeafCertificateDefinitions = []pkiv1.LeafCertificateDefinition{
+	leafCertFromSigner(
+		operatorclient.TargetNamespace, "aggregator-client",
+		operatorclient.OperatorNamespace, "aggregator-client-signer",
+	),
+	leafCertFromSigner(
+		operatorclient.TargetNamespace, "kubelet-client",
+		operatorclient.OperatorNamespace, "kube-apiserver-to-kubelet-signer",
+	),
+	leafCertFromSigner(
+		operatorclient.TargetNamespace, "localhost-serving-cert-certkey",
+		operatorclient.OperatorNamespace, "localhost-serving-signer",
+	),
+	leafCertFromSigner(
+		operatorclient.TargetNamespace, "service-network-serving-certkey",
+		operatorclient.OperatorNamespace, "service-network-serving-signer",
+	),
+	leafCertFromSigner(
+		operatorclient.TargetNamespace, "external-loadbalancer-serving-certkey",
+		operatorclient.OperatorNamespace, "loadbalancer-serving-signer",
+	),
+	leafCertFromSigner(
+		operatorclient.TargetNamespace, "internal-loadbalancer-serving-certkey",
+		operatorclient.OperatorNamespace, "loadbalancer-serving-signer",
+	),
+	leafCertFromSigner(
+		operatorclient.TargetNamespace, "localhost-recovery-serving-certkey",
+		operatorclient.OperatorNamespace, "localhost-recovery-serving-signer",
+	),
+	leafCertFromSigner(
+		operatorclient.GlobalMachineSpecifiedConfigNamespace, "kube-controller-manager-client-cert-key",
+		operatorclient.OperatorNamespace, "kube-control-plane-signer",
+	),
+	leafCertFromSigner(
+		operatorclient.GlobalMachineSpecifiedConfigNamespace, "kube-scheduler-client-cert-key",
+		operatorclient.OperatorNamespace, "kube-control-plane-signer",
+	),
+	leafCertFromSigner(
+		operatorclient.TargetNamespace, "control-plane-node-admin-client-cert-key",
+		operatorclient.OperatorNamespace, "kube-control-plane-signer",
+	),
+	leafCertFromSigner(
+		operatorclient.TargetNamespace, "check-endpoints-client-cert-key",
+		operatorclient.OperatorNamespace, "kube-control-plane-signer",
+	),
+	leafCertFromSigner(
+		operatorclient.OperatorNamespace, "node-system-admin-client",
+		operatorclient.OperatorNamespace, "node-system-admin-signer",
+	),
+}
+
+func leafCertFromSigner(secretNamespace, secretName, signerNamespace, signerName string) pkiv1.LeafCertificateDefinition {
+	return pkiv1.LeafCertificateDefinition{
+		ObjectMeta: metav1.ObjectMeta{
+			Name: definitionName(secretNamespace, secretName),
+		},
+		Spec: &pkiv1.LeafCertificateDefinitionSpec{
+			SigningCertificateDefinition: &pkiv1.SigningCertificateDefinitionReference{
+				Name: definitionName(signerNamespace, signerName),
+			},
+			Secret: &pkiv1.SecretReference{
+				Namespace: secretNamespace,
+				Name:      secretName,
+			},
+		},
+	}
+}
+
 // InformerFactory is a minimal lifecycle interface satisfied by standard
 // Kubernetes informer factories and library-go namespaced informer factories.
 type InformerFactory interface {
@@ -249,6 +321,7 @@ type ControllerInput struct {
 	Clock                               clock.PassiveClock
 	StaticSigningCertificateDefinitions []pkiv1.SigningCertificateDefinition
 	StaticCABundleDefinitions           []pkiv1.CABundleDefinition
+	StaticLeafCertificateDefinitions    []pkiv1.LeafCertificateDefinition
 }
 
 // NewControllerInputFromControllerContext builds ControllerInput from a live
@@ -269,6 +342,7 @@ func NewControllerInputFromControllerContext(controllerContext *controllercmd.Co
 		Clock:                               controllerContext.Clock,
 		StaticSigningCertificateDefinitions: StaticSigningCertificateDefinitions,
 		StaticCABundleDefinitions:           StaticCABundleDefinitions,
+		StaticLeafCertificateDefinitions:    StaticLeafCertificateDefinitions,
 	}, nil
 }
 
@@ -296,6 +370,7 @@ func NewControllerInputFromRESTConfigAndClient(
 		Clock:                               clk,
 		StaticSigningCertificateDefinitions: StaticSigningCertificateDefinitions,
 		StaticCABundleDefinitions:           StaticCABundleDefinitions,
+		StaticLeafCertificateDefinitions:    StaticLeafCertificateDefinitions,
 	}, nil
 }
 
@@ -328,7 +403,7 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 	controllers := make(
 		[]factory.Controller,
 		0,
-		len(input.StaticSigningCertificateDefinitions)+len(input.StaticCABundleDefinitions),
+		len(input.StaticSigningCertificateDefinitions)+len(input.StaticCABundleDefinitions)+len(input.StaticLeafCertificateDefinitions),
 	)
 
 	for _, def := range input.StaticSigningCertificateDefinitions {
@@ -369,6 +444,27 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 		)
 		if err != nil {
 			return nil, fmt.Errorf("failed to construct %s for %q: %w", cabundledefinition.ControllerName, def.Name, err)
+		}
+		controllers = append(controllers, ctrl)
+	}
+
+	for _, def := range input.StaticLeafCertificateDefinitions {
+		var spec pkiv1.LeafCertificateDefinitionSpec
+		if def.Spec != nil {
+			spec = *def.Spec
+		}
+		ctrl, err := leafcertificatedefinition.NewLeafCertificateDefinitionController(
+			ControllerInstancePrefix,
+			def.Name,
+			spec,
+			pkiInformers.Pki().V1().LeafCertificateDefinitions(),
+			pkiInformers.Pki().V1().LeafCertificates(),
+			kubeInformers,
+			input.PKIClient.PkiV1(),
+			input.EventRecorder,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to construct %s for %q: %w", leafcertificatedefinition.ControllerName, def.Name, err)
 		}
 		controllers = append(controllers, ctrl)
 	}
