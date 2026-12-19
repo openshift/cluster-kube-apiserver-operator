@@ -1,0 +1,126 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-aggregator-client-ca
+description: |
+  Verifies that non-canonical CABundle names pointing at the same definition (leading-zero "-01", non-numeric "-custom", and non-prefixed "unrelated-name") are ignored when determining the latest ordinal, leaving "<definition>-0" as latest and performing no mutations.
+name: ignore-non-canonical-names
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-config-managed
+    name: kube-apiserver-aggregator-client-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-aggregator-client-signer
+status:
+  nextCABundleOrdinal: 1
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundles/openshift-config-managed-kube-apiserver-aggregator-client-ca-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca-0
+spec:
+  caBundleDefinition:
+    name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  certificateThumbprints:
+  - e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+  thumbprint: ceab52e0a1c6faee817d1af8941d94b21dc2cd425280edd1fa5609c60478643f
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundles/openshift-config-managed-kube-apiserver-aggregator-client-ca-01
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca-01
+spec:
+  caBundleDefinition:
+    name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  certificateThumbprints:
+  - e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+  thumbprint: d7ccd5527f6140ed1d3e8c4cb1b3b24c7a3a91a2c68a8bf87cbc513ba50f8cd0
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundles/openshift-config-managed-kube-apiserver-aggregator-client-ca-custom
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca-custom
+spec:
+  caBundleDefinition:
+    name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  certificateThumbprints:
+  - e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+  thumbprint: d7ccd5527f6140ed1d3e8c4cb1b3b24c7a3a91a2c68a8bf87cbc513ba50f8cd0
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundles/unrelated-name
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: unrelated-name
+spec:
+  caBundleDefinition:
+    name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  certificateThumbprints:
+  - e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+  thumbprint: d7ccd5527f6140ed1d3e8c4cb1b3b24c7a3a91a2c68a8bf87cbc513ba50f8cd0
+
+---------------------------------------
+Content-Location: /api/v1/namespaces/openshift-config-managed/configmaps/kube-apiserver-aggregator-client-ca
+Content-Type: application/yaml
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-apiserver-aggregator-client-ca
+  namespace: openshift-config-managed
+data:
+  ca-bundle.crt: |
+    -----BEGIN CERTIFICATE-----
+    MIIBZTCCAQygAwIBAgIURyde8PcqEBvwCZlA2INv71O8bucwCgYIKoZIzj0EAwIw
+    GTEXMBUGA1UEAwwOdGVzdC1zaWduZXItdjEwHhcNMjYxMjExMjIwODEzWhcNMzYx
+    MjA4MjIwODEzWjAZMRcwFQYDVQQDDA50ZXN0LXNpZ25lci12MTBZMBMGByqGSM49
+    AgEGCCqGSM49AwEHA0IABNSAhu+bDvCcZDfMpc+XbIxbwsYZmDMONM5B7iS/aooK
+    Bne2XK2Cbrk53EzFq2oOCkLl76PeoIu2MB0HhEYF0NWjMjAwMB0GA1UdDgQWBBSR
+    bWPItm/cEfdiUPCe07YdaRMY2jAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49BAMC
+    A0cAMEQCIBNROTUkcfXkH7F7sLUrXY/PUWUatTICgsIJquP3z/eqAiBDL/p4cxcC
+    4JZxKrfFu3qqWyHdgJeo2UCrDAACZ49V5Q==
+    -----END CERTIFICATE-----
+
+-----------------------------------------
