@@ -1,0 +1,287 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-aggregator-client-signer
+- KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-signer
+- KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-kube-control-plane-signer
+- KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-loadbalancer-serving-signer
+- KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-localhost-recovery-serving-signer
+- KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-localhost-serving-signer
+- KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-node-system-admin-signer
+- KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-service-network-serving-signer
+- KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-controller-manager-csr-signer
+- KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-controller-manager-operator-csr-signer
+- KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-controller-manager-operator-csr-signer-signer
+description: |
+  Verifies that when all 11 static SigningCertificateDefinition resources already exist with matching spec.secret, optional spec.issuer, and managedFields owned by signing-certificate-definition-controller (including preserved status fields such as nextSigningCertificateOrdinal), the controller performs no mutations.
+name: noop-in-sync
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-aggregator-client-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-aggregator-client-signer
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:secret:
+          f:name: {}
+          f:namespace: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+spec:
+  secret:
+    namespace: openshift-kube-apiserver-operator
+    name: aggregator-client-signer
+status:
+  nextSigningCertificateOrdinal: 3
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-signer
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:secret:
+          f:name: {}
+          f:namespace: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+spec:
+  secret:
+    namespace: openshift-kube-apiserver-operator
+    name: kube-apiserver-to-kubelet-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-kube-control-plane-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-kube-control-plane-signer
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:secret:
+          f:name: {}
+          f:namespace: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+spec:
+  secret:
+    namespace: openshift-kube-apiserver-operator
+    name: kube-control-plane-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-loadbalancer-serving-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-loadbalancer-serving-signer
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:secret:
+          f:name: {}
+          f:namespace: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+spec:
+  secret:
+    namespace: openshift-kube-apiserver-operator
+    name: loadbalancer-serving-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-localhost-recovery-serving-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-localhost-recovery-serving-signer
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:secret:
+          f:name: {}
+          f:namespace: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+spec:
+  secret:
+    namespace: openshift-kube-apiserver-operator
+    name: localhost-recovery-serving-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-localhost-serving-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-localhost-serving-signer
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:secret:
+          f:name: {}
+          f:namespace: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+spec:
+  secret:
+    namespace: openshift-kube-apiserver-operator
+    name: localhost-serving-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-node-system-admin-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-node-system-admin-signer
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:secret:
+          f:name: {}
+          f:namespace: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+spec:
+  secret:
+    namespace: openshift-kube-apiserver-operator
+    name: node-system-admin-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-service-network-serving-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-service-network-serving-signer
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:secret:
+          f:name: {}
+          f:namespace: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+spec:
+  secret:
+    namespace: openshift-kube-apiserver-operator
+    name: service-network-serving-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-controller-manager-csr-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-controller-manager-csr-signer
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:issuer:
+          f:name: {}
+        f:secret:
+          f:name: {}
+          f:namespace: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+spec:
+  issuer:
+    name: openshift-kube-controller-manager-operator-csr-signer-signer
+  secret:
+    namespace: openshift-kube-controller-manager
+    name: csr-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-controller-manager-operator-csr-signer-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-signer-signer
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:secret:
+          f:name: {}
+          f:namespace: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+spec:
+  secret:
+    namespace: openshift-kube-controller-manager-operator
+    name: csr-signer-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-controller-manager-operator-csr-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-signer
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:issuer:
+          f:name: {}
+        f:secret:
+          f:name: {}
+          f:namespace: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+spec:
+  issuer:
+    name: openshift-kube-controller-manager-operator-csr-signer-signer
+  secret:
+    namespace: openshift-kube-controller-manager-operator
+    name: csr-signer
+
+-----------------------------------------

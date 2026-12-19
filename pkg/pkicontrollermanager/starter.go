@@ -7,20 +7,74 @@ import (
 	"reflect"
 	"time"
 
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
 	"k8s.io/utils/clock"
 
+	pkiv1 "github.com/openshift/api/pki/v1"
 	pkiclient "github.com/openshift/client-go/pki/clientset/versioned"
 	pkiinformers "github.com/openshift/client-go/pki/informers/externalversions"
 	"github.com/openshift/library-go/pkg/controller/controllercmd"
 	"github.com/openshift/library-go/pkg/controller/factory"
 	"github.com/openshift/library-go/pkg/operator/events"
+
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/operatorclient"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/informers"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/controller/signingcertificatedefinition"
 )
 
 const (
 	// ControllerInstancePrefix scopes controller instance names for this subcommand.
 	ControllerInstancePrefix = "KubeAPIServerPKI"
+
+	kcmOperatorNamespace = "openshift-kube-controller-manager-operator"
+	kcmTargetNamespace   = "openshift-kube-controller-manager"
 )
+
+func definitionName(namespace, name string) string {
+	return fmt.Sprintf("%s-%s", namespace, name)
+}
+
+// StaticSigningCertificateDefinitions is the static set of
+// SigningCertificateDefinition resources managed by pki-controller-manager.
+var StaticSigningCertificateDefinitions = []pkiv1.SigningCertificateDefinition{
+	signingCertDef(operatorclient.OperatorNamespace, "aggregator-client-signer"),
+	signingCertDef(operatorclient.OperatorNamespace, "kube-apiserver-to-kubelet-signer"),
+	signingCertDef(operatorclient.OperatorNamespace, "localhost-serving-signer"),
+	signingCertDef(operatorclient.OperatorNamespace, "service-network-serving-signer"),
+	signingCertDef(operatorclient.OperatorNamespace, "loadbalancer-serving-signer"),
+	signingCertDef(operatorclient.OperatorNamespace, "localhost-recovery-serving-signer"),
+	signingCertDef(operatorclient.OperatorNamespace, "kube-control-plane-signer"),
+	signingCertDef(operatorclient.OperatorNamespace, "node-system-admin-signer"),
+
+	// kube-controller-manager CSR signer hierarchy (root + intermediate signers)
+	signingCertDef(kcmOperatorNamespace, "csr-signer-signer"),
+	intermediateSigningCertDef(kcmOperatorNamespace, "csr-signer", kcmOperatorNamespace, "csr-signer-signer"),
+	intermediateSigningCertDef(kcmTargetNamespace, "csr-signer", kcmOperatorNamespace, "csr-signer-signer"),
+}
+
+func signingCertDef(secretNamespace, secretName string) pkiv1.SigningCertificateDefinition {
+	return pkiv1.SigningCertificateDefinition{
+		ObjectMeta: metav1.ObjectMeta{
+			Name: definitionName(secretNamespace, secretName),
+		},
+		Spec: &pkiv1.SigningCertificateDefinitionSpec{
+			Secret: &pkiv1.SecretReference{
+				Namespace: secretNamespace,
+				Name:      secretName,
+			},
+		},
+	}
+}
+
+func intermediateSigningCertDef(secretNamespace, secretName, issuerNamespace, issuerName string) pkiv1.SigningCertificateDefinition {
+	def := signingCertDef(secretNamespace, secretName)
+	def.Spec.Issuer = &pkiv1.SigningCertificateDefinitionReference{
+		Name: definitionName(issuerNamespace, issuerName),
+	}
+	return def
+}
 
 // InformerFactory is a minimal lifecycle interface satisfied by standard
 // Kubernetes informer factories and library-go namespaced informer factories.
@@ -34,22 +88,30 @@ type InformerFactory interface {
 // client/clock/recorder boundary injectable for both live clusters and
 // snapshot-and-journal tests.
 type ControllerInput struct {
-	PKIClient     pkiclient.Interface
-	EventRecorder events.Recorder
-	Clock         clock.PassiveClock
+	KubeClient                          kubernetes.Interface
+	PKIClient                           pkiclient.Interface
+	EventRecorder                       events.Recorder
+	Clock                               clock.PassiveClock
+	StaticSigningCertificateDefinitions []pkiv1.SigningCertificateDefinition
 }
 
 // NewControllerInputFromControllerContext builds ControllerInput from a live
 // controllercmd.ControllerContext.
 func NewControllerInputFromControllerContext(controllerContext *controllercmd.ControllerContext) (*ControllerInput, error) {
+	kubeClient, err := kubernetes.NewForConfig(controllerContext.ProtoKubeConfig)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create kubernetes client: %w", err)
+	}
 	pkiClient, err := pkiclient.NewForConfig(controllerContext.KubeConfig)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create pki client: %w", err)
 	}
 	return &ControllerInput{
-		PKIClient:     pkiClient,
-		EventRecorder: controllerContext.EventRecorder,
-		Clock:         controllerContext.Clock,
+		KubeClient:                          kubeClient,
+		PKIClient:                           pkiClient,
+		EventRecorder:                       controllerContext.EventRecorder,
+		Clock:                               controllerContext.Clock,
+		StaticSigningCertificateDefinitions: StaticSigningCertificateDefinitions,
 	}, nil
 }
 
@@ -62,14 +124,20 @@ func NewControllerInputFromRESTConfigAndClient(
 	clk clock.PassiveClock,
 	eventRecorder events.Recorder,
 ) (*ControllerInput, error) {
+	kubeClient, err := kubernetes.NewForConfigAndClient(restConfig, httpClient)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create kubernetes client: %w", err)
+	}
 	pkiClient, err := pkiclient.NewForConfigAndClient(restConfig, httpClient)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create pki client: %w", err)
 	}
 	return &ControllerInput{
-		PKIClient:     pkiClient,
-		EventRecorder: eventRecorder,
-		Clock:         clk,
+		KubeClient:                          kubeClient,
+		PKIClient:                           pkiClient,
+		EventRecorder:                       eventRecorder,
+		Clock:                               clk,
+		StaticSigningCertificateDefinitions: StaticSigningCertificateDefinitions,
 	}, nil
 }
 
@@ -97,12 +165,38 @@ func (s *ControllerSet) Start(ctx context.Context) {
 // pki-controller-manager subcommand without starting them.
 func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet, error) {
 	pkiInformers := pkiinformers.NewSharedInformerFactory(input.PKIClient, 10*time.Minute)
+	kubeInformers := informers.NewSingleObjectKubeInformers(input.KubeClient, 10*time.Minute)
+
+	controllers := make([]factory.Controller, 0, len(input.StaticSigningCertificateDefinitions))
+
+	for _, def := range input.StaticSigningCertificateDefinitions {
+		var spec pkiv1.SigningCertificateDefinitionSpec
+		if def.Spec != nil {
+			spec = *def.Spec
+		}
+		ctrl, err := signingcertificatedefinition.NewSigningCertificateDefinitionController(
+			ControllerInstancePrefix,
+			def.Name,
+			spec,
+			pkiInformers.Pki().V1().SigningCertificateDefinitions(),
+			pkiInformers.Pki().V1().SigningCertificates(),
+			kubeInformers,
+			input.PKIClient.PkiV1(),
+			input.EventRecorder,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to construct %s for %q: %w", signingcertificatedefinition.ControllerName, def.Name, err)
+		}
+		controllers = append(controllers, ctrl)
+	}
 
 	return &ControllerSet{
 		Informers: []InformerFactory{
 			sharedInformerFactoryAdapter{delegate: pkiInformers},
+			kubeInformers,
 		},
 		PKIInformers: pkiInformers,
+		Controllers:  controllers,
 	}, nil
 }
 
