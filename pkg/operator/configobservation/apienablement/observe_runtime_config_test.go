@@ -178,7 +178,7 @@ func TestFeatureGateObserverWithRuntimeConfig(t *testing.T) {
 
 func TestRuntimeConfigFromFeatureGates(t *testing.T) {
 	allFeatureGates := []configv1.FeatureGateName{
-		"DRADeviceTaintRules", "GenericWorkload", "WorkloadWithJob", "PodGroupPreemptionPolicy",
+		"GenericWorkload", "WorkloadWithJob", "PodGroupPreemptionPolicy",
 		"CompositePodGroup", "TopologyAwareWorkloadScheduling", "DRAWorkloadResourceClaims",
 	}
 	newFeatureGate := func(enabled ...configv1.FeatureGateName) featuregates.FeatureGate {
@@ -191,15 +191,15 @@ func TestRuntimeConfigFromFeatureGates(t *testing.T) {
 		return featuregates.NewFeatureGate(enabled, disabled)
 	}
 
-	mappings, err := GetDefaultGroupVersionByFeatureGate(semver.MustParse("1.36.0"))
+	kubernetes135Mappings, err := GetDefaultGroupVersionByFeatureGate(semver.MustParse("1.35.0"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	filteredMappings, err := GetDefaultGroupVersionByFeatureGate(semver.MustParse("1.35.0"))
+	kubernetes137Mappings, err := GetDefaultGroupVersionByFeatureGate(semver.MustParse("1.37.0"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	graduatedMappings, err := GetDefaultGroupVersionByFeatureGate(semver.MustParse("1.37.0"))
+	kubernetes138Mappings, err := GetDefaultGroupVersionByFeatureGate(semver.MustParse("1.38.0"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -213,35 +213,25 @@ func TestRuntimeConfigFromFeatureGates(t *testing.T) {
 		{
 			name:         "disabled gate",
 			featureGates: newFeatureGate(),
-			mappings:     mappings,
-		},
-		{
-			name:           "enabled gate",
-			featureGates:   newFeatureGate("DRADeviceTaintRules"),
-			mappings:       mappings,
-			expectedConfig: []string{"resource.k8s.io/v1beta2=true"},
-		},
-		{
-			name:         "version-filtered gate before Kubernetes 1.36",
-			featureGates: newFeatureGate("DRADeviceTaintRules"),
-			mappings:     filteredMappings,
-		},
-		{
-			name:         "version-filtered gate after Kubernetes 1.36",
-			featureGates: newFeatureGate("DRADeviceTaintRules"),
-			mappings:     graduatedMappings,
+			mappings:     kubernetes137Mappings,
 		},
 		{
 			name:           "generic workload enables the beta scheduling API",
 			featureGates:   newFeatureGate("GenericWorkload"),
-			mappings:       graduatedMappings,
+			mappings:       kubernetes137Mappings,
 			expectedConfig: []string{"scheduling.k8s.io/v1beta1=true"},
 		},
 		{
-			name:           "composite pod group enables the alpha scheduling API",
+			name:           "composite pod group enables the alpha scheduling API in Kubernetes 1.37",
 			featureGates:   newFeatureGate("CompositePodGroup"),
-			mappings:       graduatedMappings,
+			mappings:       kubernetes137Mappings,
 			expectedConfig: []string{"scheduling.k8s.io/v1alpha3=true"},
+		},
+		{
+			name:           "composite pod group enables the beta scheduling API in Kubernetes 1.38",
+			featureGates:   newFeatureGate("CompositePodGroup"),
+			mappings:       kubernetes138Mappings,
+			expectedConfig: []string{"scheduling.k8s.io/v1beta1=true"},
 		},
 		{
 			name: "all workload gates enable their APIs",
@@ -249,7 +239,7 @@ func TestRuntimeConfigFromFeatureGates(t *testing.T) {
 				"GenericWorkload", "WorkloadWithJob", "PodGroupPreemptionPolicy",
 				"CompositePodGroup", "TopologyAwareWorkloadScheduling", "DRAWorkloadResourceClaims",
 			),
-			mappings:       graduatedMappings,
+			mappings:       kubernetes137Mappings,
 			expectedConfig: []string{"scheduling.k8s.io/v1alpha3=true", "scheduling.k8s.io/v1beta1=true"},
 		},
 		{
@@ -257,7 +247,7 @@ func TestRuntimeConfigFromFeatureGates(t *testing.T) {
 			featureGates: newFeatureGate(
 				"GenericWorkload", "CompositePodGroup",
 			),
-			mappings: filteredMappings,
+			mappings: kubernetes135Mappings,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
