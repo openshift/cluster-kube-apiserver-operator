@@ -1,0 +1,79 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-ca-bundle-controller
+description: |
+  Verifies steady-state no-op behavior when a CABundle's status.sources and managedFields already match the resolved upstream sources: ca-bundle-controller performs no mutations.
+name: noop-in-sync
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+spec:
+  configMap:
+    namespace: openshift-config-managed
+    name: kube-apiserver-aggregator-client-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-aggregator-client-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundles/openshift-config-managed-kube-apiserver-aggregator-client-ca-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca-0
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:sources:
+          k:{"thumbprint":"e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4"}:
+            .: {}
+            f:references: {}
+            f:thumbprint: {}
+    manager: ca-bundle-controller
+    operation: Apply
+    subresource: status
+spec:
+  caBundleDefinition:
+    name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  certificateThumbprints:
+  - e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+  thumbprint: ceab52e0a1c6faee817d1af8941d94b21dc2cd425280edd1fa5609c60478643f
+status:
+  sources:
+  - references:
+    - signingCertificate:
+        name: openshift-kube-apiserver-operator-aggregator-client-signer-0
+      type: SigningCertificate
+    thumbprint: e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificates/openshift-kube-apiserver-operator-aggregator-client-signer-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificate
+metadata:
+  name: openshift-kube-apiserver-operator-aggregator-client-signer-0
+spec:
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-aggregator-client-signer
+  thumbprint: e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+
+-----------------------------------------

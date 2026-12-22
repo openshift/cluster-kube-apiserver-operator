@@ -1,0 +1,845 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+description: |
+  Against an empty snapshot, the controllers issue an apply request for every statically known SigningCertificateDefinition, CABundleDefinition, and LeafCertificateDefinition. These are the only mutations.
+name: bootstrap
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-csr-controller-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-csr-controller-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-csr-controller-ca
+spec:
+  configMap:
+    name: csr-controller-ca
+    namespace: openshift-config-managed
+  sources:
+  - caBundleDefinition:
+      name: openshift-kube-controller-manager-operator-csr-controller-ca
+    type: CABundleDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-aggregator-client-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+spec:
+  configMap:
+    name: kube-apiserver-aggregator-client-ca
+    namespace: openshift-config-managed
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-aggregator-client-signer
+    type: SigningCertificateDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-client-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-client-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-client-ca
+spec:
+  configMap:
+    name: kube-apiserver-client-ca
+    namespace: openshift-config-managed
+  sources:
+  - caBundleDefinition:
+      name: openshift-kube-apiserver-client-ca
+    type: CABundleDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-server-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-server-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-server-ca
+spec:
+  configMap:
+    name: kube-apiserver-server-ca
+    namespace: openshift-config-managed
+  sources:
+  - caBundleDefinition:
+      name: openshift-kube-apiserver-kube-apiserver-server-ca
+    type: CABundleDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kubelet-serving-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kubelet-serving-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kubelet-serving-ca
+spec:
+  configMap:
+    name: kubelet-serving-ca
+    namespace: openshift-config-managed
+  sources:
+  - caBundleDefinition:
+      name: openshift-kube-apiserver-kubelet-serving-ca
+    type: CABundleDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-aggregator-client-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-aggregator-client-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-aggregator-client-ca
+spec:
+  configMap:
+    name: aggregator-client-ca
+    namespace: openshift-kube-apiserver
+  sources:
+  - caBundleDefinition:
+      name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+    type: CABundleDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-client-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-client-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-client-ca
+spec:
+  configMap:
+    name: client-ca
+    namespace: openshift-kube-apiserver
+  sources:
+  - configMap:
+      name: admin-kubeconfig-client-ca
+      namespace: openshift-config
+    type: ConfigMap
+  - caBundleDefinition:
+      name: openshift-config-managed-csr-controller-ca
+    type: CABundleDefinition
+  - caBundleDefinition:
+      name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca
+    type: CABundleDefinition
+  - caBundleDefinition:
+      name: openshift-kube-apiserver-operator-kube-control-plane-signer-ca
+    type: CABundleDefinition
+  - configMap:
+      name: user-client-ca
+      namespace: openshift-kube-apiserver
+    type: ConfigMap
+  - configMap:
+      name: kubelet-bootstrap-kubeconfig
+      namespace: openshift-config-managed
+    type: ConfigMap
+  - caBundleDefinition:
+      name: openshift-kube-apiserver-operator-node-system-admin-ca
+    type: CABundleDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-etcd-serving-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-etcd-serving-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-etcd-serving-ca
+spec:
+  configMap:
+    name: etcd-serving-ca
+    namespace: openshift-kube-apiserver
+  sources:
+  - configMap:
+      name: etcd-serving-ca
+      namespace: openshift-config
+    type: ConfigMap
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-kube-apiserver-server-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-kube-apiserver-server-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-kube-apiserver-server-ca
+spec:
+  configMap:
+    name: kube-apiserver-server-ca
+    namespace: openshift-kube-apiserver
+  sources:
+  - caBundleDefinition:
+      name: openshift-kube-apiserver-operator-loadbalancer-serving-ca
+    type: CABundleDefinition
+  - caBundleDefinition:
+      name: openshift-kube-apiserver-operator-localhost-serving-ca
+    type: CABundleDefinition
+  - caBundleDefinition:
+      name: openshift-kube-apiserver-operator-service-network-serving-ca
+    type: CABundleDefinition
+  - caBundleDefinition:
+      name: openshift-kube-apiserver-operator-localhost-recovery-serving-ca
+    type: CABundleDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-kubelet-serving-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-kubelet-serving-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-kubelet-serving-ca
+spec:
+  configMap:
+    name: kubelet-serving-ca
+    namespace: openshift-kube-apiserver
+  sources:
+  - caBundleDefinition:
+      name: openshift-config-managed-csr-controller-ca
+    type: CABundleDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca
+spec:
+  configMap:
+    name: kube-apiserver-to-kubelet-client-ca
+    namespace: openshift-kube-apiserver-operator
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-signer
+    type: SigningCertificateDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-kube-control-plane-signer-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-kube-control-plane-signer-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-kube-control-plane-signer-ca
+spec:
+  configMap:
+    name: kube-control-plane-signer-ca
+    namespace: openshift-kube-apiserver-operator
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-kube-control-plane-signer
+    type: SigningCertificateDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-loadbalancer-serving-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-loadbalancer-serving-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-loadbalancer-serving-ca
+spec:
+  configMap:
+    name: loadbalancer-serving-ca
+    namespace: openshift-kube-apiserver-operator
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-loadbalancer-serving-signer
+    type: SigningCertificateDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-localhost-recovery-serving-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-localhost-recovery-serving-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-localhost-recovery-serving-ca
+spec:
+  configMap:
+    name: localhost-recovery-serving-ca
+    namespace: openshift-kube-apiserver-operator
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-localhost-recovery-serving-signer
+    type: SigningCertificateDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-localhost-serving-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-localhost-serving-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-localhost-serving-ca
+spec:
+  configMap:
+    name: localhost-serving-ca
+    namespace: openshift-kube-apiserver-operator
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-localhost-serving-signer
+    type: SigningCertificateDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-node-system-admin-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-node-system-admin-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-node-system-admin-ca
+spec:
+  configMap:
+    name: node-system-admin-ca
+    namespace: openshift-kube-apiserver-operator
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-node-system-admin-signer
+    type: SigningCertificateDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-service-network-serving-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-service-network-serving-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-service-network-serving-ca
+spec:
+  configMap:
+    name: service-network-serving-ca
+    namespace: openshift-kube-apiserver-operator
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-service-network-serving-signer
+    type: SigningCertificateDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-controller-manager-operator-csr-controller-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-controller-manager-operator-csr-controller-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-controller-ca
+spec:
+  configMap:
+    name: csr-controller-ca
+    namespace: openshift-kube-controller-manager-operator
+  sources:
+  - caBundleDefinition:
+      name: openshift-kube-controller-manager-operator-csr-signer-ca
+    type: CABundleDefinition
+  - caBundleDefinition:
+      name: openshift-kube-controller-manager-operator-csr-controller-signer-ca
+    type: CABundleDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-controller-manager-operator-csr-controller-signer-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-controller-manager-operator-csr-controller-signer-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-controller-signer-ca
+spec:
+  configMap:
+    name: csr-controller-signer-ca
+    namespace: openshift-kube-controller-manager-operator
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-controller-manager-operator-csr-signer-signer
+    type: SigningCertificateDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-controller-manager-operator-csr-signer-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-controller-manager-operator-csr-signer-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-signer-ca
+spec:
+  configMap:
+    name: csr-signer-ca
+    namespace: openshift-kube-controller-manager-operator
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-controller-manager-operator-csr-signer
+    type: SigningCertificateDefinition
+  - signingCertificateDefinition:
+      name: openshift-kube-controller-manager-operator-csr-signer-signer
+    type: SigningCertificateDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-config-managed-kube-controller-manager-client-cert-key?fieldManager=leaf-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-leaf-certificate-definition-controller-openshift-config-managed-kube-controller-manager-client-cert-key
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificateDefinition
+metadata:
+  name: openshift-config-managed-kube-controller-manager-client-cert-key
+spec:
+  secret:
+    name: kube-controller-manager-client-cert-key
+    namespace: openshift-config-managed
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-kube-control-plane-signer
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-config-managed-kube-scheduler-client-cert-key?fieldManager=leaf-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-leaf-certificate-definition-controller-openshift-config-managed-kube-scheduler-client-cert-key
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificateDefinition
+metadata:
+  name: openshift-config-managed-kube-scheduler-client-cert-key
+spec:
+  secret:
+    name: kube-scheduler-client-cert-key
+    namespace: openshift-config-managed
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-kube-control-plane-signer
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-aggregator-client?fieldManager=leaf-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-leaf-certificate-definition-controller-openshift-kube-apiserver-aggregator-client
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-aggregator-client
+spec:
+  secret:
+    name: aggregator-client
+    namespace: openshift-kube-apiserver
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-aggregator-client-signer
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-check-endpoints-client-cert-key?fieldManager=leaf-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-leaf-certificate-definition-controller-openshift-kube-apiserver-check-endpoints-client-cert-key
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-check-endpoints-client-cert-key
+spec:
+  secret:
+    name: check-endpoints-client-cert-key
+    namespace: openshift-kube-apiserver
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-kube-control-plane-signer
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-control-plane-node-admin-client-cert-key?fieldManager=leaf-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-leaf-certificate-definition-controller-openshift-kube-apiserver-control-plane-node-admin-client-cert-key
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-control-plane-node-admin-client-cert-key
+spec:
+  secret:
+    name: control-plane-node-admin-client-cert-key
+    namespace: openshift-kube-apiserver
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-kube-control-plane-signer
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-external-loadbalancer-serving-certkey?fieldManager=leaf-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-leaf-certificate-definition-controller-openshift-kube-apiserver-external-loadbalancer-serving-certkey
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-external-loadbalancer-serving-certkey
+spec:
+  secret:
+    name: external-loadbalancer-serving-certkey
+    namespace: openshift-kube-apiserver
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-loadbalancer-serving-signer
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-internal-loadbalancer-serving-certkey?fieldManager=leaf-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-leaf-certificate-definition-controller-openshift-kube-apiserver-internal-loadbalancer-serving-certkey
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-internal-loadbalancer-serving-certkey
+spec:
+  secret:
+    name: internal-loadbalancer-serving-certkey
+    namespace: openshift-kube-apiserver
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-loadbalancer-serving-signer
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-kubelet-client?fieldManager=leaf-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-leaf-certificate-definition-controller-openshift-kube-apiserver-kubelet-client
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-kubelet-client
+spec:
+  secret:
+    name: kubelet-client
+    namespace: openshift-kube-apiserver
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-signer
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-localhost-recovery-serving-certkey?fieldManager=leaf-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-leaf-certificate-definition-controller-openshift-kube-apiserver-localhost-recovery-serving-certkey
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-localhost-recovery-serving-certkey
+spec:
+  secret:
+    name: localhost-recovery-serving-certkey
+    namespace: openshift-kube-apiserver
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-localhost-recovery-serving-signer
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-localhost-serving-cert-certkey?fieldManager=leaf-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-leaf-certificate-definition-controller-openshift-kube-apiserver-localhost-serving-cert-certkey
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-localhost-serving-cert-certkey
+spec:
+  secret:
+    name: localhost-serving-cert-certkey
+    namespace: openshift-kube-apiserver
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-localhost-serving-signer
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-operator-node-system-admin-client?fieldManager=leaf-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-leaf-certificate-definition-controller-openshift-kube-apiserver-operator-node-system-admin-client
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-node-system-admin-client
+spec:
+  secret:
+    name: node-system-admin-client
+    namespace: openshift-kube-apiserver-operator
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-node-system-admin-signer
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-service-network-serving-certkey?fieldManager=leaf-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-leaf-certificate-definition-controller-openshift-kube-apiserver-service-network-serving-certkey
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-service-network-serving-certkey
+spec:
+  secret:
+    name: service-network-serving-certkey
+    namespace: openshift-kube-apiserver
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-service-network-serving-signer
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-aggregator-client-signer?fieldManager=signing-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-aggregator-client-signer
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-aggregator-client-signer
+spec:
+  secret:
+    name: aggregator-client-signer
+    namespace: openshift-kube-apiserver-operator
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-signer?fieldManager=signing-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-signer
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-signer
+spec:
+  secret:
+    name: kube-apiserver-to-kubelet-signer
+    namespace: openshift-kube-apiserver-operator
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-kube-control-plane-signer?fieldManager=signing-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-kube-control-plane-signer
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-kube-control-plane-signer
+spec:
+  secret:
+    name: kube-control-plane-signer
+    namespace: openshift-kube-apiserver-operator
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-loadbalancer-serving-signer?fieldManager=signing-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-loadbalancer-serving-signer
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-loadbalancer-serving-signer
+spec:
+  secret:
+    name: loadbalancer-serving-signer
+    namespace: openshift-kube-apiserver-operator
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-localhost-recovery-serving-signer?fieldManager=signing-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-localhost-recovery-serving-signer
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-localhost-recovery-serving-signer
+spec:
+  secret:
+    name: localhost-recovery-serving-signer
+    namespace: openshift-kube-apiserver-operator
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-localhost-serving-signer?fieldManager=signing-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-localhost-serving-signer
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-localhost-serving-signer
+spec:
+  secret:
+    name: localhost-serving-signer
+    namespace: openshift-kube-apiserver-operator
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-node-system-admin-signer?fieldManager=signing-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-node-system-admin-signer
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-node-system-admin-signer
+spec:
+  secret:
+    name: node-system-admin-signer
+    namespace: openshift-kube-apiserver-operator
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-service-network-serving-signer?fieldManager=signing-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-apiserver-operator-service-network-serving-signer
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-service-network-serving-signer
+spec:
+  secret:
+    name: service-network-serving-signer
+    namespace: openshift-kube-apiserver-operator
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-controller-manager-csr-signer?fieldManager=signing-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-controller-manager-csr-signer
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-controller-manager-csr-signer
+spec:
+  issuer:
+    name: openshift-kube-controller-manager-operator-csr-signer-signer
+  secret:
+    name: csr-signer
+    namespace: openshift-kube-controller-manager
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-controller-manager-operator-csr-signer?fieldManager=signing-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-controller-manager-operator-csr-signer
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-signer
+spec:
+  issuer:
+    name: openshift-kube-controller-manager-operator-csr-signer-signer
+  secret:
+    name: csr-signer
+    namespace: openshift-kube-controller-manager-operator
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-controller-manager-operator-csr-signer-signer?fieldManager=signing-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-signing-certificate-definition-controller-openshift-kube-controller-manager-operator-csr-signer-signer
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-signer-signer
+spec:
+  secret:
+    name: csr-signer-signer
+    namespace: openshift-kube-controller-manager-operator
+
+-----------------------------------------

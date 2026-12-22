@@ -1,0 +1,55 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-signing-certificate-controller
+description: |
+  Verifies that a self-signed root SigningCertificate (csr-signer-signer) never has status.issuer set: signing-certificate-controller detects self-issuance and performs no mutations.
+name: noop-self-signed-root
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-controller-manager-operator-csr-signer-signer
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificateDefinition
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-signer-signer
+spec:
+  secret:
+    namespace: openshift-kube-controller-manager-operator
+    name: csr-signer-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificates/openshift-kube-controller-manager-operator-csr-signer-signer-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificate
+metadata:
+  name: openshift-kube-controller-manager-operator-csr-signer-signer-0
+  resourceVersion: "100"
+spec:
+  algorithm: ECDSA-P-256
+  signingCertificateDefinition:
+    name: openshift-kube-controller-manager-operator-csr-signer-signer
+  thumbprint: 9fa8356ebd5005ef57a136059660399b3243bc8f3206b03fdc9681952c715cf7
+
+---------------------------------------
+Content-Location: /api/v1/namespaces/openshift-kube-controller-manager-operator/secrets/csr-signer-signer
+Content-Type: application/yaml
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: csr-signer-signer
+  namespace: openshift-kube-controller-manager-operator
+type: kubernetes.io/tls
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJlRENDQVIrZ0F3SUJBZ0lCQVRBS0JnZ3Foa2pPUFFRREFqQWtNU0l3SUFZRFZRUURFeGwwWlhOMExXTnoKY2kxemFXZHVaWEl0YzJsbmJtVnlMWFl4TUI0WERUSTJNVEl4TVRJeU1EQXdNRm9YRFRNMk1USXdPREl5TURBdwpNRm93SkRFaU1DQUdBMVVFQXhNWmRHVnpkQzFqYzNJdGMybG5ibVZ5TFhOcFoyNWxjaTEyTVRCWk1CTUdCeXFHClNNNDlBZ0VHQ0NxR1NNNDlBd0VIQTBJQUJDSjRzUzVCSXo0YW5vQ01MZFZRQU5seWFKZ1IvNzZvc25UZGR2NzYKd2hkc2xNcVNXZlJjQ2JYNFdDWk1QNUpiSXRkcTY0b3UyZmg5ajZ4TmE3QkZVRzJqUWpCQU1BNEdBMVVkRHdFQgovd1FFQXdJQ2hEQVBCZ05WSFJNQkFmOEVCVEFEQVFIL01CMEdBMVVkRGdRV0JCVGl3U05ZeU05M0k2SjlLTldICkdQTG9SZ1dmRGpBS0JnZ3Foa2pPUFFRREFnTkhBREJFQWlBejBhRmJtdklDSUoyTG42MkJaZ2YvZmJVRmVxZ0EKaW4vTFZNOFlDNkxaMndJZ1paZm8xTE0rWGE0VnNlNmZTOCs2R0xJaE4vZ0Npd0lkVWw3QnZJU2tZa3c9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+
+-----------------------------------------

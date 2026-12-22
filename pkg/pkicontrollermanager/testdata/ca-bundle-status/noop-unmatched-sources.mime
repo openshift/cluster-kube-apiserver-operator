@@ -1,0 +1,46 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-ca-bundle-controller
+description: |
+  Verifies that when no upstream source matches any thumbprint in a CABundle and ca-bundle-controller has not previously written status.sources, the controller performs no mutations rather than applying an invalid empty status.sources list.
+name: noop-unmatched-sources
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+spec:
+  configMap:
+    namespace: openshift-config-managed
+    name: kube-apiserver-aggregator-client-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-aggregator-client-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundles/openshift-config-managed-kube-apiserver-aggregator-client-ca-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca-0
+spec:
+  caBundleDefinition:
+    name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  certificateThumbprints:
+  - e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+  thumbprint: ceab52e0a1c6faee817d1af8941d94b21dc2cd425280edd1fa5609c60478643f
+
+-----------------------------------------

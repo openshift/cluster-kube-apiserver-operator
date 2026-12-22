@@ -1,0 +1,147 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-aggregator-client-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-localhost-serving-ca
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-service-network-serving-ca
+description: |
+  Verifies selective reconciliation when 2 static CABundleDefinition resources are in sync with matching managedFields, 1 has drifted (wrong upstream SigningCertificateDefinition source name), 1 is missing, and 1 unrelated CABundleDefinition owned by another operator exists: only the drifted and missing static definitions are applied while the in-sync and unrelated definitions are left untouched.
+name: partial-and-drift
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-config-managed
+    name: kube-apiserver-aggregator-client-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-aggregator-client-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver-operator
+    name: kube-apiserver-to-kubelet-client-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: wrong-signer-definition
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-localhost-serving-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-localhost-serving-ca
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver-operator
+    name: localhost-serving-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-localhost-serving-signer
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/other-operator-unrelated-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: other-operator-unrelated-ca
+spec:
+  configMap:
+    namespace: other-operator
+    name: unrelated-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: other-operator-unrelated-signer
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca
+spec:
+  configMap:
+    name: kube-apiserver-to-kubelet-client-ca
+    namespace: openshift-kube-apiserver-operator
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-signer
+    type: SigningCertificateDefinition
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-service-network-serving-ca?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-kube-apiserver-operator-service-network-serving-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-service-network-serving-ca
+spec:
+  configMap:
+    name: service-network-serving-ca
+    namespace: openshift-kube-apiserver-operator
+  sources:
+  - signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-service-network-serving-signer
+    type: SigningCertificateDefinition
+
+-----------------------------------------

@@ -1,0 +1,135 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-ca-bundle-controller
+description: |
+  Three bundle thumbprints match three different cached sources: a SigningCertificate, a nested CABundle, and a raw ConfigMap. The controller applies status.sources with the corresponding reference for each thumbprint.
+name: attribute-all-source-types
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-combined-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-combined-ca
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver-operator
+    name: combined-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-aggregator-client-signer
+  - type: CABundleDefinition
+    caBundleDefinition:
+      name: openshift-kube-apiserver-operator-nested-ca
+  - type: ConfigMap
+    configMap:
+      namespace: openshift-config
+      name: admin-kubeconfig-client-ca
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundles/openshift-kube-apiserver-operator-combined-ca-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-kube-apiserver-operator-combined-ca-0
+spec:
+  caBundleDefinition:
+    name: openshift-kube-apiserver-operator-combined-ca
+  certificateThumbprints:
+  - 0af203f66e2a401de6485fae550b05c07131b9c340a40f9bc5a485ff97b1258a
+  - 18e276f2d7ff3b3b0da55c2584f655c4ca17eca650f42c7e837f21cbab52722f
+  - e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+  thumbprint: 55a5057f0fbef615b0f84c9fd90fb19777649a6d43fc9e89542730a7f45172af
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundles/openshift-kube-apiserver-operator-nested-ca-1
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-kube-apiserver-operator-nested-ca-1
+spec:
+  caBundleDefinition:
+    name: openshift-kube-apiserver-operator-nested-ca
+  certificateThumbprints:
+  - 18e276f2d7ff3b3b0da55c2584f655c4ca17eca650f42c7e837f21cbab52722f
+  thumbprint: d7ccd5527f6140ed1d3e8c4cb1b3b24c7a3a91a2c68a8bf87cbc513ba50f8cd0
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificates/openshift-kube-apiserver-operator-aggregator-client-signer-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificate
+metadata:
+  name: openshift-kube-apiserver-operator-aggregator-client-signer-0
+spec:
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-aggregator-client-signer
+  thumbprint: e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+
+---------------------------------------
+Content-Location: /api/v1/namespaces/openshift-config/configmaps/admin-kubeconfig-client-ca
+Content-Type: application/yaml
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: admin-kubeconfig-client-ca
+  namespace: openshift-config
+data:
+  ca-bundle.crt: |
+    -----BEGIN CERTIFICATE-----
+    MIIBYTCCAQigAwIBAgIUemwOZBqu8hGjmYLE8dlHNVvAUe4wCgYIKoZIzj0EAwIw
+    FzEVMBMGA1UEAwwMdGVzdC11c2VyLWNhMB4XDTI2MTIxNDIzNTQzOVoXDTM2MTIx
+    MTIzNTQzOVowFzEVMBMGA1UEAwwMdGVzdC11c2VyLWNhMFkwEwYHKoZIzj0CAQYI
+    KoZIzj0DAQcDQgAERbt2OzdeKX/sx3p0UPwbGYkXIxRPw0VXFiGX/QXdrMiHqSH+
+    iy+wpCHCntpnxJ/3BMPP6pgMoaYDMG/yNnKNw6MyMDAwHQYDVR0OBBYEFG8Dwdza
+    tkczTDzQGj5Fu/9lPqyEMA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0EAwIDRwAw
+    RAIgMYuuDq9AdaIC9iBvsRbjGlH26wVnGM/RfUd1ixN6ElwCID65kvE/F4QZ5igH
+    T1ckE9iTWL0xUITWFisXC/H2Kptc
+    -----END CERTIFICATE-----
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundles/openshift-kube-apiserver-operator-combined-ca-0/status?fieldManager=ca-bundle-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-controller
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-kube-apiserver-operator-combined-ca-0
+status:
+  sources:
+  - references:
+    - configMap:
+        name: admin-kubeconfig-client-ca
+        namespace: openshift-config
+      type: ConfigMap
+    thumbprint: 0af203f66e2a401de6485fae550b05c07131b9c340a40f9bc5a485ff97b1258a
+  - references:
+    - caBundle:
+        name: openshift-kube-apiserver-operator-nested-ca-1
+      type: CABundle
+    thumbprint: 18e276f2d7ff3b3b0da55c2584f655c4ca17eca650f42c7e837f21cbab52722f
+  - references:
+    - signingCertificate:
+        name: openshift-kube-apiserver-operator-aggregator-client-signer-0
+      type: SigningCertificate
+    thumbprint: e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+
+-----------------------------------------
