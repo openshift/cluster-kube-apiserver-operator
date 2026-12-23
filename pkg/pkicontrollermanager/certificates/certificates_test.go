@@ -13,6 +13,7 @@ import (
 	"encoding/pem"
 	"math/big"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -210,8 +211,24 @@ func TestFromConfigMapAndBundleThumbprints(t *testing.T) {
 		})
 	}
 
-	// Malformed PEM returns error.
+	// Malformed PEM returns an algorithm-agnostic error.
 	if _, ok, err := FromConfigMap(&corev1.ConfigMap{Data: map[string]string{CABundleDataKey: "not-a-valid-pem"}}); err == nil || ok {
 		t.Fatalf("expected malformed ca-bundle.crt to return parse error, got ok=%v err=%v", ok, err)
+	} else if strings.Contains(err.Error(), "RSA") || strings.Contains(err.Error(), "ECDSA") {
+		t.Fatalf("expected algorithm-agnostic error, got %q", err.Error())
+	}
+
+	// Comments and non-CERTIFICATE PEM blocks around valid certificates are ignored.
+	commented := "# user CA comment\n" +
+		string(pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: []byte("ignored")})) +
+		string(pemA)
+	if certs, ok, err := FromConfigMap(&corev1.ConfigMap{Data: map[string]string{CABundleDataKey: commented}}); err != nil || !ok || len(certs) != 1 || Thumbprint(certs[0]) != tpA {
+		t.Fatalf("expected commented PEM to parse 1 cert %q, got certs=%d ok=%v err=%v", tpA, len(certs), ok, err)
+	}
+
+	// Corrupt DER inside a CERTIFICATE block returns an error.
+	corruptDER := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: []byte("not-der")})
+	if _, ok, err := FromSecret(&corev1.Secret{Data: map[string][]byte{corev1.TLSCertKey: corruptDER}}); err == nil || ok {
+		t.Fatalf("expected corrupt DER in CERTIFICATE block to return error, got ok=%v err=%v", ok, err)
 	}
 }

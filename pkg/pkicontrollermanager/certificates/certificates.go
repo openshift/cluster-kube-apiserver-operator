@@ -8,12 +8,13 @@ import (
 	"crypto/sha256"
 	"crypto/x509"
 	"encoding/hex"
+	"encoding/pem"
+	"errors"
 	"fmt"
 	"strings"
 
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/util/sets"
-	"k8s.io/client-go/util/cert"
 
 	pkiv1 "github.com/openshift/api/pki/v1"
 )
@@ -94,12 +95,9 @@ func FromSecret(secret *corev1.Secret) ([]*x509.Certificate, bool, error) {
 	if len(certPEM) == 0 {
 		return nil, false, nil
 	}
-	certs, err := cert.ParseCertsPEM(certPEM)
+	certs, err := parseCertsPEM(certPEM)
 	if err != nil {
 		return nil, false, err
-	}
-	if len(certs) == 0 {
-		return nil, false, nil
 	}
 	return certs, true, nil
 }
@@ -117,12 +115,32 @@ func FromConfigMap(cm *corev1.ConfigMap) ([]*x509.Certificate, bool, error) {
 	if len(bundlePEM) == 0 {
 		return nil, true, nil
 	}
-	certs, err := cert.ParseCertsPEM(bundlePEM)
+	certs, err := parseCertsPEM(bundlePEM)
 	if err != nil {
 		return nil, false, err
 	}
-	if len(certs) == 0 {
-		return nil, false, fmt.Errorf("%s contains no valid PEM certificates", CABundleDataKey)
-	}
 	return certs, true, nil
+}
+
+func parseCertsPEM(pemBytes []byte) ([]*x509.Certificate, error) {
+	var certs []*x509.Certificate
+	for len(pemBytes) > 0 {
+		var block *pem.Block
+		block, pemBytes = pem.Decode(pemBytes)
+		if block == nil {
+			break
+		}
+		if block.Type != "CERTIFICATE" || len(block.Headers) != 0 {
+			continue
+		}
+		c, err := x509.ParseCertificate(block.Bytes)
+		if err != nil {
+			return nil, err
+		}
+		certs = append(certs, c)
+	}
+	if len(certs) == 0 {
+		return nil, errors.New("data does not contain any PEM CERTIFICATE blocks")
+	}
+	return certs, nil
 }
