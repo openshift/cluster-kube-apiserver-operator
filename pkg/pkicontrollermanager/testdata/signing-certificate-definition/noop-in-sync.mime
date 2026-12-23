@@ -39,11 +39,33 @@ metadata:
           f:namespace: {}
     manager: signing-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+        f:nextSigningCertificateOrdinal: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver-operator
     name: aggregator-client-signer
 status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver-operator/aggregator-client-signer not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
   nextSigningCertificateOrdinal: 3
 
 ---------------------------------------
@@ -64,10 +86,32 @@ metadata:
           f:namespace: {}
     manager: signing-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver-operator
     name: kube-apiserver-to-kubelet-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver-operator/kube-apiserver-to-kubelet-signer not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-kube-control-plane-signer
@@ -87,10 +131,32 @@ metadata:
           f:namespace: {}
     manager: signing-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver-operator
     name: kube-control-plane-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver-operator/kube-control-plane-signer not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-loadbalancer-serving-signer
@@ -110,10 +176,32 @@ metadata:
           f:namespace: {}
     manager: signing-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver-operator
     name: loadbalancer-serving-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver-operator/loadbalancer-serving-signer not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-localhost-recovery-serving-signer
@@ -133,10 +221,32 @@ metadata:
           f:namespace: {}
     manager: signing-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver-operator
     name: localhost-recovery-serving-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver-operator/localhost-recovery-serving-signer not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-localhost-serving-signer
@@ -156,10 +266,32 @@ metadata:
           f:namespace: {}
     manager: signing-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver-operator
     name: localhost-serving-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver-operator/localhost-serving-signer not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-node-system-admin-signer
@@ -179,10 +311,32 @@ metadata:
           f:namespace: {}
     manager: signing-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver-operator
     name: node-system-admin-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver-operator/node-system-admin-signer not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-service-network-serving-signer
@@ -202,10 +356,32 @@ metadata:
           f:namespace: {}
     manager: signing-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver-operator
     name: service-network-serving-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver-operator/service-network-serving-signer not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-controller-manager-csr-signer
@@ -227,12 +403,34 @@ metadata:
           f:namespace: {}
     manager: signing-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   issuer:
     name: openshift-kube-controller-manager-operator-csr-signer-signer
   secret:
     namespace: openshift-kube-controller-manager
     name: csr-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-controller-manager/csr-signer not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-controller-manager-operator-csr-signer-signer
@@ -252,10 +450,32 @@ metadata:
           f:namespace: {}
     manager: signing-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-controller-manager-operator
     name: csr-signer-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-controller-manager-operator/csr-signer-signer not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-controller-manager-operator-csr-signer
@@ -277,11 +497,34 @@ metadata:
           f:namespace: {}
     manager: signing-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   issuer:
     name: openshift-kube-controller-manager-operator-csr-signer-signer
   secret:
     namespace: openshift-kube-controller-manager-operator
     name: csr-signer
+
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-controller-manager-operator/csr-signer not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 -----------------------------------------

@@ -422,6 +422,7 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 			pkiInformers.Pki().V1().SigningCertificates(),
 			kubeInformers,
 			input.PKIClient.PkiV1(),
+			input.Clock,
 			input.EventRecorder,
 		)
 		if err != nil {

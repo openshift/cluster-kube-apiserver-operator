@@ -32,10 +32,32 @@ metadata:
           f:namespace: {}
     manager: signing-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver-operator
     name: aggregator-client-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver-operator/aggregator-client-signer not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-signer
@@ -68,10 +90,32 @@ metadata:
           f:namespace: {}
     manager: signing-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: signing-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver-operator
     name: localhost-serving-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver-operator/localhost-serving-signer not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/signingcertificatedefinitions/other-operator-unrelated-signer
