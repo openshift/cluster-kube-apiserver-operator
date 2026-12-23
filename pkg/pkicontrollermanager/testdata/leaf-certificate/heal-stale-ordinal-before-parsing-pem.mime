@@ -78,6 +78,13 @@ metadata:
   name: openshift-kube-apiserver-aggregator-client
   resourceVersion: "100"
 status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: 'failed to parse certificate from Secret openshift-kube-apiserver/aggregator-client:
+      data does not contain any PEM CERTIFICATE blocks'
+    reason: InvalidCertificateData
+    status: "False"
+    type: SecretValid
   nextLeafCertificateOrdinal: 1
 
 -----------------------------------------

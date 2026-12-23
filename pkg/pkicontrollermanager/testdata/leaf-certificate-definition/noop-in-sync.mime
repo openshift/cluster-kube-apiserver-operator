@@ -42,12 +42,34 @@ metadata:
           f:name: {}
     manager: leaf-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: leaf-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-config-managed
     name: kube-controller-manager-client-cert-key
   signingCertificateDefinition:
     name: openshift-kube-apiserver-operator-kube-control-plane-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-config-managed/kube-controller-manager-client-cert-key not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-config-managed-kube-scheduler-client-cert-key
@@ -69,12 +91,34 @@ metadata:
           f:name: {}
     manager: leaf-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: leaf-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-config-managed
     name: kube-scheduler-client-cert-key
   signingCertificateDefinition:
     name: openshift-kube-apiserver-operator-kube-control-plane-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-config-managed/kube-scheduler-client-cert-key not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-aggregator-client
@@ -96,6 +140,22 @@ metadata:
           f:name: {}
     manager: leaf-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+        f:nextLeafCertificateOrdinal: {}
+    manager: leaf-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver
@@ -103,6 +163,12 @@ spec:
   signingCertificateDefinition:
     name: openshift-kube-apiserver-operator-aggregator-client-signer
 status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver/aggregator-client not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
   nextLeafCertificateOrdinal: 3
 
 ---------------------------------------
@@ -125,12 +191,34 @@ metadata:
           f:name: {}
     manager: leaf-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: leaf-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver
     name: check-endpoints-client-cert-key
   signingCertificateDefinition:
     name: openshift-kube-apiserver-operator-kube-control-plane-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver/check-endpoints-client-cert-key not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-control-plane-node-admin-client-cert-key
@@ -152,12 +240,34 @@ metadata:
           f:name: {}
     manager: leaf-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: leaf-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver
     name: control-plane-node-admin-client-cert-key
   signingCertificateDefinition:
     name: openshift-kube-apiserver-operator-kube-control-plane-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver/control-plane-node-admin-client-cert-key not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-external-loadbalancer-serving-certkey
@@ -179,12 +289,34 @@ metadata:
           f:name: {}
     manager: leaf-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: leaf-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver
     name: external-loadbalancer-serving-certkey
   signingCertificateDefinition:
     name: openshift-kube-apiserver-operator-loadbalancer-serving-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver/external-loadbalancer-serving-certkey not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-internal-loadbalancer-serving-certkey
@@ -206,12 +338,34 @@ metadata:
           f:name: {}
     manager: leaf-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: leaf-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver
     name: internal-loadbalancer-serving-certkey
   signingCertificateDefinition:
     name: openshift-kube-apiserver-operator-loadbalancer-serving-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver/internal-loadbalancer-serving-certkey not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-kubelet-client
@@ -233,12 +387,34 @@ metadata:
           f:name: {}
     manager: leaf-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: leaf-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver
     name: kubelet-client
   signingCertificateDefinition:
     name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver/kubelet-client not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-localhost-recovery-serving-certkey
@@ -260,12 +436,34 @@ metadata:
           f:name: {}
     manager: leaf-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: leaf-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver
     name: localhost-recovery-serving-certkey
   signingCertificateDefinition:
     name: openshift-kube-apiserver-operator-localhost-recovery-serving-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver/localhost-recovery-serving-certkey not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-localhost-serving-cert-certkey
@@ -287,12 +485,34 @@ metadata:
           f:name: {}
     manager: leaf-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: leaf-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver
     name: localhost-serving-cert-certkey
   signingCertificateDefinition:
     name: openshift-kube-apiserver-operator-localhost-serving-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver/localhost-serving-cert-certkey not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-operator-node-system-admin-client
@@ -314,12 +534,34 @@ metadata:
           f:name: {}
     manager: leaf-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: leaf-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver-operator
     name: node-system-admin-client
   signingCertificateDefinition:
     name: openshift-kube-apiserver-operator-node-system-admin-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver-operator/node-system-admin-client not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-service-network-serving-certkey
@@ -341,11 +583,34 @@ metadata:
           f:name: {}
     manager: leaf-certificate-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"SecretValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: leaf-certificate-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   secret:
     namespace: openshift-kube-apiserver
     name: service-network-serving-certkey
   signingCertificateDefinition:
     name: openshift-kube-apiserver-operator-service-network-serving-signer
+
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: Secret openshift-kube-apiserver/service-network-serving-certkey not found
+    reason: SecretNotFound
+    status: "False"
+    type: SecretValid
 
 -----------------------------------------

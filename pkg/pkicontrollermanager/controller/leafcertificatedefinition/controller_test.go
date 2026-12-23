@@ -44,6 +44,7 @@ func TestNewControllerRejectsInvalidInput(t *testing.T) {
 		pkiInformers.Pki().V1().LeafCertificates(),
 		kubeInformers,
 		nil,
+		clock.RealClock{},
 		recorder,
 	); err == nil || !strings.Contains(err.Error(), "name must not be empty") {
 		t.Fatalf("expected empty name error, got: %v", err)
@@ -63,6 +64,7 @@ func TestNewControllerRejectsInvalidInput(t *testing.T) {
 			pkiInformers.Pki().V1().LeafCertificates(),
 			kubeInformers,
 			nil,
+			clock.RealClock{},
 			recorder,
 		)
 		if err == nil || !strings.Contains(err.Error(), "incomplete secret reference") {
@@ -215,6 +217,7 @@ func TestSyncWaitsForCachedInstanceBeforeAdvancingOrdinal(t *testing.T) {
 		leafCertsByDef:    leafCertsByDef,
 		leafSecretLister:  secretInf.Lister(),
 		pkiClient:         client,
+		clock:             clock.RealClock{},
 	}
 
 	recorder := events.NewInMemoryRecorder("test", clock.RealClock{})

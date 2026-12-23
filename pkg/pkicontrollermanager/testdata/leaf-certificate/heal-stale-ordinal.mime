@@ -78,6 +78,13 @@ metadata:
   name: openshift-kube-apiserver-aggregator-client
   resourceVersion: "100"
 status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: Secret openshift-kube-apiserver/aggregator-client contains valid certificate
+      data in tls.crt
+    reason: Valid
+    status: "True"
+    type: SecretValid
   nextLeafCertificateOrdinal: 1
 
 -----------------------------------------
