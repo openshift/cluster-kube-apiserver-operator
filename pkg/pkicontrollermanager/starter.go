@@ -483,6 +483,7 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 			kubeInformers.SecretsInformer(),
 			kubeInformers.SecretLister(),
 			input.PKIClient.PkiV1(),
+			input.Clock,
 			input.EventRecorder,
 		)
 		if err != nil {

@@ -53,6 +53,21 @@ metadata:
     fieldsType: FieldsV1
     fieldsV1:
       f:status:
+        f:conditions:
+          k:{"type":"IssuerResolved"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+          k:{"type":"IssuerVerified"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
         f:issuer:
           f:signingCertificate:
             f:name: {}
@@ -66,6 +81,17 @@ spec:
     name: openshift-kube-controller-manager-csr-signer
   thumbprint: 83e5920f05e0869b288c887b889005f79da138274dd5d895bd490aa2eae54351
 status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: signing certificate issuer 9fa8356ebd5005ef57a136059660399b3243bc8f3206b03fdc9681952c715cf7 verified
+    reason: Verified
+    status: "True"
+    type: IssuerVerified
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: resolved issuer to SigningCertificate "openshift-kube-controller-manager-operator-csr-signer-signer-0"
+    reason: SigningCertificateFound
+    status: "True"
+    type: IssuerResolved
   issuer:
     signingCertificate:
       name: openshift-kube-controller-manager-operator-csr-signer-signer-0
@@ -80,11 +106,46 @@ kind: SigningCertificate
 metadata:
   name: openshift-kube-controller-manager-operator-csr-signer-signer-0
   resourceVersion: "100"
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"IssuerResolved"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+          k:{"type":"IssuerVerified"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: signing-certificate-controller
+    operation: Apply
+    subresource: status
 spec:
   algorithm: ECDSA-P-256
   signingCertificateDefinition:
     name: openshift-kube-controller-manager-operator-csr-signer-signer
   thumbprint: 9fa8356ebd5005ef57a136059660399b3243bc8f3206b03fdc9681952c715cf7
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: signing certificate is self-signed
+    reason: SelfSigned
+    status: "True"
+    type: IssuerVerified
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: self-signed signing certificate matches definition without declared issuer
+    reason: SelfSigned
+    status: "True"
+    type: IssuerResolved
 
 ---------------------------------------
 Content-Location: /api/v1/namespaces/openshift-kube-controller-manager-operator/secrets/csr-signer-signer

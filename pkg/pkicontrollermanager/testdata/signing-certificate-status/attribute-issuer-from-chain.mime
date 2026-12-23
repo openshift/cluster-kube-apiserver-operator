@@ -67,6 +67,19 @@ metadata:
   name: openshift-kube-controller-manager-operator-csr-signer-0
   resourceVersion: "100"
 status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: signing certificate issuer 9fa8356ebd5005ef57a136059660399b3243bc8f3206b03fdc9681952c715cf7
+      verified
+    reason: Verified
+    status: "True"
+    type: IssuerVerified
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: no SigningCertificate found for SigningCertificateDefinition "openshift-kube-controller-manager-operator-csr-signer-signer"
+      with thumbprint 9fa8356ebd5005ef57a136059660399b3243bc8f3206b03fdc9681952c715cf7
+    reason: SigningCertificateNotFound
+    status: "False"
+    type: IssuerResolved
   issuer:
     thumbprint: 9fa8356ebd5005ef57a136059660399b3243bc8f3206b03fdc9681952c715cf7
 

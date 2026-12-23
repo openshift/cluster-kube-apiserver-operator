@@ -80,4 +80,30 @@ type: kubernetes.io/tls
 data:
   tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJsRENDQVRtZ0F3SUJBZ0lCWlRBS0JnZ3Foa2pPUFFRREFqQWtNU0l3SUFZRFZRUURFeGwwWlhOMExXTnoKY2kxemFXZHVaWEl0YzJsbmJtVnlMWFl4TUI0WERUSTJNVEl4TVRJeU1EQXdNRm9YRFRNMk1USXdPREl5TURBdwpNRm93SFRFYk1Ca0dBMVVFQXhNU2RHVnpkQzFqYzNJdGMybG5ibVZ5TFhZeE1Ga3dFd1lIS29aSXpqMENBUVlJCktvWkl6ajBEQVFjRFFnQUVUWWVQR2pxUE1WNnFLRERISTJoeU5XTlRBRzIrZ21RWndMYzJLczEwcCtxTWY4azAKWXNJNTZCVXkyb0Q4S090QXFPT0hldTVHaTBrQU1GMWdlWUh1SHFOak1HRXdEZ1lEVlIwUEFRSC9CQVFEQWdLRQpNQThHQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGRURqVHdMdlpqMU85RmlSNG4rbWwrQlNMQzlUCk1COEdBMVVkSXdRWU1CYUFGT0xCSTFqSXozY2pvbjBvMVljWTh1aEdCWjhPTUFvR0NDcUdTTTQ5QkFNQ0Ewa0EKTUVZQ0lRRFhWZ05ldU5sTDhCaUdPSG91LzhHZE5ibEdnajRHODFuSG41V2c0TWpLcXdJaEFPV1BGWDdxR1I2RwppMW9TUVB6em1TTFREemFiakxkYzZPT2NCOHQwNk8zMAotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
 
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/signingcertificates/openshift-kube-controller-manager-csr-signer-0/status?fieldManager=signing-certificate-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-signing-certificate-controller
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificate
+metadata:
+  name: openshift-kube-controller-manager-csr-signer-0
+  resourceVersion: "100"
+status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: signing certificate signature could not be verified against embedded
+      chain or issuer Secret openshift-kube-controller-manager-operator/csr-signer-signer
+    reason: SignatureVerificationFailed
+    status: "False"
+    type: IssuerVerified
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: signing certificate issuer has not been verified
+    reason: IssuerNotVerified
+    status: "False"
+    type: IssuerResolved
+
 -----------------------------------------
