@@ -90,6 +90,13 @@ metadata:
   name: openshift-config-managed-kube-apiserver-aggregator-client-ca
   resourceVersion: "101"
 status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: ConfigMap openshift-config-managed/kube-apiserver-aggregator-client-ca
+      contains valid CA bundle data in ca-bundle.crt
+    reason: Valid
+    status: "True"
+    type: ConfigMapValid
   nextCABundleOrdinal: 1
 
 -----------------------------------------

@@ -1,0 +1,77 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-aggregator-client-ca
+description: |
+  Verifies that when the backing ConfigMap contains malformed PEM in ca-bundle.crt, ca-bundle-definition-controller reports ConfigMapValid=False (InvalidCertificateData), omits nextCABundleOrdinal when no instance exists, creates no CABundle, and succeeds without requeuing.
+name: invalid-ca-bundle-crt
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  generation: 2
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  resourceVersion: "100"
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-config-managed
+    name: kube-apiserver-aggregator-client-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-aggregator-client-signer
+
+---------------------------------------
+Content-Location: /api/v1/namespaces/openshift-config-managed/configmaps/kube-apiserver-aggregator-client-ca
+Content-Type: application/yaml
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-apiserver-aggregator-client-ca
+  namespace: openshift-config-managed
+data:
+  ca-bundle.crt: not-a-valid-pem
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca/status?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-aggregator-client-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  resourceVersion: "100"
+status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: 'failed to parse CA bundle from ConfigMap openshift-config-managed/kube-apiserver-aggregator-client-ca:
+      data does not contain any PEM CERTIFICATE blocks'
+    reason: InvalidCertificateData
+    status: "False"
+    type: ConfigMapValid
+
+-----------------------------------------

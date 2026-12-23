@@ -1,0 +1,466 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-aggregator-client-ca
+description: |
+  Verifies that when ca-bundle.crt contains more than 64 unique certificates (65 minimal Ed25519 certificates), ca-bundle-definition-controller reports ConfigMapValid=False (TooManyCertificates) and does not attempt to create an invalid CABundle.
+name: too-many-certificates
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  resourceVersion: "100"
+  managedFields:
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:spec:
+        f:configMap:
+          f:name: {}
+          f:namespace: {}
+        f:sources: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+spec:
+  configMap:
+    namespace: openshift-config-managed
+    name: kube-apiserver-aggregator-client-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-aggregator-client-signer
+
+---------------------------------------
+Content-Location: /api/v1/namespaces/openshift-config-managed/configmaps/kube-apiserver-aggregator-client-ca
+Content-Type: application/yaml
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-apiserver-aggregator-client-ca
+  namespace: openshift-config-managed
+data:
+  ca-bundle.crt: |
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBATAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQAAXALPCd42LWMERymRcMV4TQmFX8G1Y2z5x/n1Bu11Pc8N
+    /Nc9fic21JyhB7B/4v8AA7tmo/dwOrFNXEcJI6AL
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBAjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQAGNUhzDSuuriHtrEk8WrdywoDq/k84s1+28SBdLKdPR12F
+    PzQgN0RRVD+prDlI+trU4mnGxEDhlQJLp+LlQ9kM
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBAzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQBk6Y/9YEM0I/SrlEtwc8xfNE54rqLKQAo8J3EhWauI4DNC
+    wBt19346lVkGkWaLE3JLtciimwxAJstjWcx6PSgD
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBBDAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQD0gdTHTiCQ919FijTOiBWCXfgj4/63/S+8DvIco+rBvbhh
+    XSMtldScG6bJEt19azJ3ngsm27KsFHhF3O3O/SEA
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBBTAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQARB28o6xcjr2Dpxx7nM5Q5hAFnonAvB21OxYq0S/n6U5hJ
+    EA5jxpWcUKRDY6tEK7QT2Njjxu5h0nscP3Tgm7kB
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBBjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQBxosdCY8HeLElgabqoc3fleeorqiU06s8WNwR+Oi6o44Fp
+    +GIcQB3qErmd6CtlVwgHQ1eyBwxSOtF/lRs5w2IL
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBBzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQD+7cxWUJxehNjQcdMKB0wZnz0K9RpOPBz91zE/Jxygua2c
+    WDJQKic6eObA4vHomLup+JMiDLJxf9BVPgMIXTsE
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBCDAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQCklo/7Y0COBnvv8pu5Z8K3WaTeA8PRopkhfAeVd2BeBfmu
+    aaWfZDgjtYEVbhwTyp5S1lY2cAav5laUkfhfNy0O
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBCTAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQCaTJi+Y4jz/3M5mdKgfgbKwsRl4FWy/wRSguyi+r8deLD0
+    rKC6x8fcnZ1MEJRzGkPUG1bNiAMJouTqZ/T4JRML
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBCjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQCpkV8Iu51+wASKwrQ2eOtSj9NdsgoptJBZJuBw0VEokyjB
+    RTCM3ykd9sqnM1p1hji8YilWM5jNoreD/dLcGSsN
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBCzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQBTkgaVkxJyYatbEBbSgWyQkkFSoECrsd216kwoG6NltJoR
+    pzOfVFPoWR0YsAn6ky5cL7VJrs5znDUXr/nURCQD
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBDDAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQDqHPxTfITewzPc740EMKXxIh8DpQs9BG7J0f+NVxzToJvP
+    3wAyBk1pYsQJ4uozULAsOKK75GsoQFUZJ7/M66kD
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBDTAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQAyi5Kat46WCfcSYeXTaSl6UOSnIOW/RiIZD882XgiNy+7O
+    XDvUj5+xRViKGn1S8YMe5Gzk7wRLzpBUDSE5pCUH
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBDjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQDo2e7prkb1U5BK77wyYsm3sdy4sXUvfn0ecaH/cLPve4f/
+    4RN73hj2DjC+RIcOgidMmraaW4XjE4gKETLFY+gI
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBDzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQBpt1KobCG5c4b6zxgIcrZK6xUZ5guuVEWuC1JfLePHy2D2
+    AkqoNRNqLqxBq98ZH/hN6h92JtaYZfNDixK7V+IP
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBEDAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQB8ad0IjFmbh+LK2or/fSCZNqYQb+oId/Ix7km8BB7SGTQS
+    fDX2XwLE6tbyCV0AZIjNZ/E2k3aI3waef/BsvLUP
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBETAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQDwCQAgsZy3yQQmJtHk7bAt/VYXQkqVatI9XrjQhkGUMwWB
+    YCI8LwhTe4dHpVsBp/8xTUgzLosaWBUBptqSzfkM
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBEjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQA5E5qWzrpWE8tRQDiifAHt/qAJ6u/vU2KGqFY/C6zCk2fk
+    ovlNdReZFcYUmM3OHivFun7Oi8Pa90pcdr/NV9AF
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBEzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQBlacKzMJlSpoVU2AQld3P9SAUGKuCW1CqhwCWfHKsXM6qS
+    9Rw+aFCRbTHdDtx1t7XSMKG0XSSPapBVrmtR2/MI
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBFDAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQD9pwaFFHU5rHVe8YtSX6+W6RNVN/rOOeud24QsmLrgc9o+
+    pjaUzM9Mo+tRH08K0y/cZF5UG/cty8Rf1gipnm4N
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBFTAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQDZku6+s1xZrrBCD9/cZlQhzbc58AG2Fe5X0orOwSgNl0qv
+    G2MZQ8IfadpAHKoJcueh1S4437YzSU4Tr/y/YDQJ
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBFjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQBBuId9rc6nVLlc6iW/JFTapWx5xF/SeA0qAi5vq3olGcnc
+    CASOtrr8jIvn9whh/7QvEkYNdR4nqSgum8rndWsH
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBFzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQDTAwDDGbPOIWnxE/J7/zmnNHY9W/orHMqSI9G66M5wi1xv
+    X///NJf1ssxZRGXl4f7/2Rw1lII1cp2kKONmFucK
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBGDAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQC5r7usf8vuwdMY/8NxQp6aAL34kpKfRSBvtthcp9DTYmQ1
+    4KNEJZGzypyUPXXYYchbIA62LJMZ4lsVmnH1bz4J
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBGTAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQB5QecFZCzXmZblVIFe+0hY4F6+kjoohjs539U04ACWwnz1
+    0QNCpp6+UlKWZ+qdCMZ/IL5yf+D5JY0GYLW0CnUI
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBGjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQA/VUkz5T9NvOU+qSznVwemV5cBhVnYYKqx5fkkgA3mSyz8
+    Y0ABXgqd9rHe83tp0zpsEL6xKqNqyoyLosOeb9kG
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBGzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQAJsQ0D60mElY7UWNpCNRA453ub5B88Bb9Rs9Tw9RcUU1w1
+    OhxjNHawSu/pqlMKOXPlnQ7dlNnpxlBywN+GB4IK
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBHDAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQBBtreSiX6ZRChHyj2yC716z0xvVI6sTZ+SkEbUnh6yait1
+    b4onFzYqfgph+hKQGrDFF83jm/YoriC6nXLYBdQH
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBHTAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQCNGW7lGxaNBVpbi+ZOn9eGF0nCI2HaC2Vv7cliW3hUdvCK
+    YWsK42Y8yfyalii7UL9c9RzwdQFFOAvoSBssiQ8L
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBHjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQAL9o1e+hBG21H7ipJrfq8/BQU0YqyLBKJF3VFBw6/PC3ai
+    bwc3Zv3Zwl1unUNK5YogabJLFuLMQYdWOSBKYhkH
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBHzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQDWMlzoEHgIStQlbnj03IzZTh9wNt/xKRVuqscUcrclqD6t
+    T7xZOYCTYIgF50vhL+XoN89SkMvR9Cz94EiHu1AC
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBIDAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQCXAVO26g3s5mUyOwD4YJ6uuYg7fgb9cDVJLBhFqEmdJwCi
+    HEB+GKNEvVHZKxhR2nd92m7iHJ71LZOh9bE+CGML
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBITAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQCk6e3m73j+YvEcdkqCsaiymGb7EQHlFV2xTLsHHTaPhEe3
+    HxyVGjk3er+g9RkSI25dr0MiMkVEeZf66wbtuAUI
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBIjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQC2eGZN9OktZIWZvOGVE9K6Mvvd9GCkwIJcMeefxarfpQ+H
+    DsIPJRN42lFNrUrXG6FlD+qHUBYtekvvkg/zg7sO
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBIzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQCoyfo6M0Jl1BDn1mkyQTq+luTzgzdBHCvfVZk8XP/mXRZB
+    /y5VuurdGYF+SkvlW819ADVMFhn3F5MFvNyeKU8O
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBJDAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQA2N06djkH1f7Fc5Bl4v1wcS3dZIpZg7S5Om7va/20RacAn
+    tiEpOgvDB0dhOiuL0E/R8zddX6Tg4d3bAKm1uhcM
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBJTAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQAm2urU6RoyS5Bmz4FJhdGKVCtCH4eIx9tF/jkEUFXDBUHq
+    BJ5VlKMrMGksIyCW9hRlGo0u1Zn6L+YO2AHkbz0O
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBJjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQCWB5B91Rwmax6zSpVLX34FEUh31d3bmu71j/R4cA84uzI7
+    TbdR3qSzZenK/ka4J3du7lOE5SEkPpETDQzdBtQN
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBJzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQBfAgOz8MRblRV3AlBDbAj+6n7bwwnD3D200J1COVgP2ano
+    KO1mU+rqAykcYYJFi9rJ8pp6SvJ4J8r8ZssG9zoH
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBKDAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQBCTiSVZe9hX+wWxjQddkgzO4ZtVrEZrlKTE+3fnnwddxeR
+    1yP/4gknxRxv76OTBoIr4yPsHzJoPHPIKInBouQN
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBKTAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQDSgrr1nvCpGwpn+bOAmXse3KyWE3CJcYJ4NMIHvqLPQZA1
+    ltzrfOuMPMRSPRaaZKxogwRgiY7ENNf8ah6BewcB
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBKjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQDnjZ/5dz3V+cDk09iYJ1SyHARn2FMgQhbG5YnXLTjL6O9E
+    5zfI8ekrZeyUuw1F1cB9S47sIPB74i3GhKZVELwH
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBKzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQCkpi5LMJJEdDVZBFdULqHft/ZoS+NdQba+6aL4jOfQVBxZ
+    xsBvOK+Z0T1lNZUtx4qHLaBLU1ijstJpiAsVRI4N
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBLDAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQA32R4LZ0IjNQzZ9nJ4XnF5UoKSuruxVoXUNbWnvGQCmfx9
+    UQSjUKCQX1LCWrXRAfxJCZU82ghibAuhatsCm6EO
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBLTAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQDuMiQ2ZIahuEBXKIIdXU4nU4+ylw+FEEiV4gGU9e57PFWY
+    SS3m+FEWVxGmxWWwlKxYrTHsvqrE0ugu3GdqFUIP
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBLjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQCKgu7g6FML5Ihq1pDfsr/Ww64cZ7bxypIWfiYlx9tDxlET
+    OI4vLfA3AC8+arOSbYptu1c85G3VxNuNunz7z5AJ
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBLzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQBKXHLWxKKko1Ipt+Ml3fn/23+k8J6ewshvPktYXAiB8oSr
+    1moYoMaqVX5PgXvFZoOF9+fzbYQXJD5CvuPfiZsE
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBMDAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQBaBdDJunMDDEasXT2PI5VazGrrf9weMAHxPNEdjCRbdJYS
+    sepHNa2lkzrtxJtKdfrIdAD0wJVy6VJ8k31iPVkL
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBMTAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQC8wik2LyYGmyTJdDqxTAe2q82+6WrKQ9Td4Z3mFIJnLuJk
+    JmvFkusvZuRdLOiUmtOMEiYCNJGIpoW6svjEr0MF
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBMjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQATTP4g8ouf1LoIGgmcD6L1IJMugIqv2OyslFuTslC1dg1x
+    FCNi3nWGqNLK/p/9Xwj9vE3++MwPCmIZLzVf2p0H
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBMzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQBoMCdniIm9vhLWwCNMxAp8hA4AAkLHnikJmA/my2CSNfnt
+    nFkNx6xUuCYAih0E/UHeMCuFJTemjODr1wsIH4sA
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBNDAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQCzUgKmABuUYeESprQP4RuredNLU91bgqn7PXCFi2XzB4QC
+    D27wJRub/MJsfD6tKRO4mRbco6yEZ1HP17puS9cD
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBNTAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQA1RYPikA/LTpiHOg49vl3l33goZebtRKeGia/JJoE+OWzn
+    PCularTLhdG1p0lszWoPofm3Sac5ANvDiNyZM0oA
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBNjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQDqyJlEenHajciCQTv6MVDlfeF8Synf/uaH9WmTxqykZ/4+
+    EiiGNo5iDNulgUQrro1qZXdOqaldYrgblNCzhmMN
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBNzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQDS1Jlgh6aN+2r92CSmLgpRWyICcIEKzzLnXTcCsDlvGI1J
+    a68Y+8kUaSaxDZxdz/Bhs4XRYSasR0ra91/YLaoJ
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBODAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQBiM9M5M7EAoDFxLVNjFM8JxcjSb6GzuG3BuWNNCxSU8Y1n
+    D/FrcNzIjWorWMBrLfWqi4K4NXjQmiCkvIgcL6oP
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBOTAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQDzd67Q9Y4cleXKpmKujmkAjVU9dagtYLkB7hFZlKxLEFq9
+    SGyuvnNoE5gViyd2p6y8IGTezIDmRCn8i9V1SLAI
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBOjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQBQfEcTMu9bWsIClh2JGLXDpxE+k2O3HVeYN8qmCEkwzd6T
+    UQrcS5nWFRT5UU0IBoEGbA5KUQpC7Ge9zBw3qU8A
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBOzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQDMAs/BfClmbRKEGVvswVPC2zeI6PkfhTKIwhi3S9ASy3v+
+    Wwqmi8TE6oEV8+8axcAxj1LnINUL2nFbySrp55UF
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBPDAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQCB+zJdMeLxXXk4QFd2YyBC75ZMFYF99NxdrZG5xQpIB2IQ
+    HcE31t1rSAlWd3tZ0ml/DLfdWf7OJe65cmySXv4B
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBPTAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQA4liKCOxCi9RPq7srorHJ1VJb9dm/gxYwtCcB7gRrV7iRy
+    fBztjmd/RPcYBWMG7aA6FrHKOnDhPpKvfJpIx2wJ
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBPjAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQDcHOYw/8goBj+PCMOjjEoolKlxoF1O7GmLtWm6DxfPLDvL
+    v8r8+GqLBbyZm6FJ9dtYqk9V4K6TvAyvEEllfL8M
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBPzAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQAvmRIrY+zcpnlRSBjBNV41pmJQoaSGlwVg+elClcKYIVNS
+    KLn9rqRZc3MA0ePgoLGbteVrAnzKUbwohQs+WhsD
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBQDAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQAr2LzaVemC9vLcMiF1rYqanoQ6jTc1F0JSltr71GCiyFSI
+    SWwFYZ49DJspL/ayuWsGGoSagwHiAvP+QWAjj6YH
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    MIGrMF+gAwIBAgIBQTAFBgMrZXAwADAeFw0yNjAxMDEwMDAwMDBaFw0zNjAxMDEw
+    MDAwMDBaMAAwKjAFBgMrZXADIQDOzBUH3B3dcpWVHCkIiPCVrbkETRtz1pbm3wZd
+    aDvU/DAFBgMrZXADQQANMNQuC1WJA4E80lclOWvPvSGigO35DEg7NAzym8ljKTU/
+    96DZH0lnlNrrYF2AXeEl9Mfjfjeireo48Zr4prQP
+    -----END CERTIFICATE-----
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca/status?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-aggregator-client-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  resourceVersion: "100"
+status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: ConfigMap openshift-config-managed/kube-apiserver-aggregator-client-ca
+      contains 65 unique certificates in ca-bundle.crt, exceeding maximum of 64
+    reason: TooManyCertificates
+    status: "False"
+    type: ConfigMapValid
+
+-----------------------------------------

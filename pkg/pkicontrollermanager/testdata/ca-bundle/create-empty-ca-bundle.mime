@@ -55,6 +55,27 @@ data:
 ---------------------------------------
 Content-Type: application/http; msgtype=request
 
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca/status?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-aggregator-client-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  resourceVersion: "100"
+status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: ConfigMap openshift-config-managed/kube-apiserver-aggregator-client-ca
+      contains an empty CA bundle in ca-bundle.crt
+    reason: Empty
+    status: "True"
+    type: ConfigMapValid
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
 POST /apis/pki.openshift.io/v1/cabundles HTTP/1.1
 Content-Type: application/yaml
 User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-aggregator-client-ca

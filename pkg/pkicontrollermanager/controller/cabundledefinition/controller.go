@@ -10,6 +10,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	corev1listers "k8s.io/client-go/listers/core/v1"
 	"k8s.io/client-go/tools/cache"
+	"k8s.io/utils/clock"
 
 	pkiv1 "github.com/openshift/api/pki/v1"
 	applypkiv1 "github.com/openshift/client-go/pki/applyconfigurations/pki/v1"
@@ -20,6 +21,7 @@ import (
 	"github.com/openshift/library-go/pkg/operator/events"
 
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/certificates"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/conditions"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/index"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/informers"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/ordinal"
@@ -28,6 +30,10 @@ import (
 const (
 	// ControllerName is the base library-go controller name and SSA field manager.
 	ControllerName = "ca-bundle-definition-controller"
+
+	// maxCABundleCertificates matches the MaxItems=64 CRD validation limit on
+	// CABundleSpec.CertificateThumbprints.
+	maxCABundleCertificates = 64
 )
 
 // caBundleDefinitionController reconciles a single static CABundleDefinition:
@@ -36,7 +42,8 @@ const (
 //  2. Observes its backing ConfigMap via a static single-ConfigMap informer and
 //     creates a new immutable CABundle whenever none exists yet or the bundle's
 //     canonical digest differs from the latest CABundle.
-//  3. Maintains status.nextCABundleOrdinal on the CABundleDefinition.
+//  3. Maintains status.nextCABundleOrdinal and status.conditions on the
+//     CABundleDefinition.
 type caBundleDefinitionController struct {
 	defName           string
 	spec              pkiv1.CABundleDefinitionSpec
@@ -45,6 +52,7 @@ type caBundleDefinitionController struct {
 	caBundlesByDef    index.Index[string, *pkiv1.CABundle]
 	targetCMLister    corev1listers.ConfigMapLister
 	pkiClient         pkiv1client.PkiV1Interface
+	clock             clock.PassiveClock
 }
 
 // NewCABundleDefinitionController constructs a library-go controller scoped to
@@ -57,6 +65,7 @@ func NewCABundleDefinitionController(
 	caBundleInformer pkiv1informers.CABundleInformer,
 	kubeInformers informers.SingleObjectKubeInformers,
 	pkiClient pkiv1client.PkiV1Interface,
+	clk clock.PassiveClock,
 	eventRecorder events.Recorder,
 ) (factory.Controller, error) {
 	if defName == "" {
@@ -97,6 +106,7 @@ func NewCABundleDefinitionController(
 		caBundlesByDef:    caBundlesByDef,
 		targetCMLister:    targetCMInformer.Lister(),
 		pkiClient:         pkiClient,
+		clock:             clk,
 	}
 
 	controllerName := fmt.Sprintf("%s-%s", ControllerName, defName)
@@ -188,15 +198,33 @@ func (c *caBundleDefinitionController) sync(ctx context.Context, _ factory.SyncC
 	latest, latestOrdinal := ordinal.FindLatest(c.defName, bundles)
 
 	nextOrdinal := nextCABundleOrdinal(def)
-	// Advance the high-water mark only from the informer cache. Until the
-	// create is observed, every retry must target the same instance name.
-	if observedNext := latestOrdinal + 1; observedNext > nextOrdinal {
-		statusApply := applypkiv1.CABundleDefinition(c.defName).
-			WithResourceVersion(def.ResourceVersion).
-			WithStatus(
-				applypkiv1.CABundleDefinitionStatus().
-					WithNextCABundleOrdinal(observedNext),
-			)
+	observedNext := latestOrdinal + 1
+	desiredNext := max(nextOrdinal, observedNext)
+
+	bundleThumbprint, certThumbprints, valid, cmCond, err := c.observeConfigMap()
+	if err != nil {
+		return err
+	}
+
+	var existingConditions []metav1.Condition
+	if def.Status != nil {
+		existingConditions = def.Status.Conditions
+	}
+	statusSpec := applypkiv1.CABundleDefinitionStatus().
+		WithConditions(conditions.ApplyConfiguration(existingConditions, cmCond, c.clock.Now()))
+	if desiredNext > 0 {
+		statusSpec.WithNextCABundleOrdinal(desiredNext)
+	}
+	statusApply := applypkiv1.CABundleDefinition(c.defName).WithStatus(statusSpec)
+
+	extractedStatus, err := applypkiv1.ExtractCABundleDefinitionStatus(def, ControllerName)
+	if err != nil {
+		return fmt.Errorf("failed to extract status managed fields for CABundleDefinition %q: %w", c.defName, err)
+	}
+	if !equality.Semantic.DeepEqual(extractedStatus, statusApply) {
+		if def.ResourceVersion != "" {
+			statusApply.WithResourceVersion(def.ResourceVersion)
+		}
 		if _, err := c.pkiClient.CABundleDefinitions().ApplyStatus(
 			ctx,
 			statusApply,
@@ -205,14 +233,23 @@ func (c *caBundleDefinitionController) sync(ctx context.Context, _ factory.SyncC
 				Force:        true,
 			},
 		); err != nil {
-			return fmt.Errorf("failed to update status.nextCABundleOrdinal on CABundleDefinition %q: %w", c.defName, err)
+			return fmt.Errorf("failed to apply status on CABundleDefinition %q: %w", c.defName, err)
 		}
+	}
+
+	// Advance the high-water mark only from the informer cache. Until the
+	// create is observed, every retry must target the same instance name.
+	if observedNext > nextOrdinal {
 		return nil
 	}
 
-	newBundle, err := c.desiredCABundle(latest, nextOrdinal)
-	if err != nil || newBundle == nil {
-		return err
+	if !valid {
+		return nil
+	}
+
+	newBundle := c.desiredCABundle(bundleThumbprint, certThumbprints, latest, nextOrdinal)
+	if newBundle == nil {
+		return nil
 	}
 	if _, err := c.pkiClient.CABundles().Create(ctx, newBundle, metav1.CreateOptions{}); err != nil {
 		return ordinal.CreateError(fmt.Errorf("failed to create CABundle %q: %w", newBundle.Name, err), newBundle.Name, c.defName, c.instanceLister.Get, definitionNameOf)
@@ -227,30 +264,73 @@ func definitionNameOf(bundle *pkiv1.CABundle) string {
 	return bundle.Spec.CABundleDefinition.Name
 }
 
-func (c *caBundleDefinitionController) desiredCABundle(
-	latest *pkiv1.CABundle,
-	ordinal int64,
-) (*pkiv1.CABundle, error) {
+func (c *caBundleDefinitionController) observeConfigMap() (pkiv1.SHA256Digest, []pkiv1.SHA256Digest, bool, metav1.Condition, error) {
 	cmRef := c.spec.ConfigMap
 	cm, err := c.targetCMLister.ConfigMaps(cmRef.Namespace).Get(cmRef.Name)
 	if apierrors.IsNotFound(err) {
-		return nil, nil
+		return "", nil, false, metav1.Condition{
+			Type:    conditions.ConfigMapValid,
+			Status:  metav1.ConditionFalse,
+			Reason:  conditions.ReasonConfigMapNotFound,
+			Message: fmt.Sprintf("ConfigMap %s/%s not found", cmRef.Namespace, cmRef.Name),
+		}, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("failed to get ConfigMap %s/%s for CABundleDefinition %q: %w", cmRef.Namespace, cmRef.Name, c.defName, err)
+		return "", nil, false, metav1.Condition{}, fmt.Errorf("failed to get ConfigMap %s/%s for CABundleDefinition %q: %w", cmRef.Namespace, cmRef.Name, c.defName, err)
 	}
 
-	certs, ok, err := certificates.FromConfigMap(cm)
-	if err != nil {
-		return nil, fmt.Errorf("failed to parse CA bundle from ConfigMap %s/%s for CABundleDefinition %q: %w", cmRef.Namespace, cmRef.Name, c.defName, err)
+	certs, ok, parseErr := certificates.FromConfigMap(cm)
+	if parseErr != nil {
+		return "", nil, false, metav1.Condition{
+			Type:    conditions.ConfigMapValid,
+			Status:  metav1.ConditionFalse,
+			Reason:  conditions.ReasonInvalidCertificateData,
+			Message: fmt.Sprintf("failed to parse CA bundle from ConfigMap %s/%s: %v", cmRef.Namespace, cmRef.Name, parseErr),
+		}, nil
 	}
 	if !ok {
-		return nil, nil
+		return "", nil, false, metav1.Condition{
+			Type:    conditions.ConfigMapValid,
+			Status:  metav1.ConditionFalse,
+			Reason:  conditions.ReasonMissingCertificateData,
+			Message: fmt.Sprintf("ConfigMap %s/%s does not contain key %s", cmRef.Namespace, cmRef.Name, certificates.CABundleDataKey),
+		}, nil
 	}
 
 	bundleThumbprint, certThumbprints := certificates.BundleThumbprints(certs)
+	if len(certThumbprints) > maxCABundleCertificates {
+		return "", nil, false, metav1.Condition{
+			Type:    conditions.ConfigMapValid,
+			Status:  metav1.ConditionFalse,
+			Reason:  conditions.ReasonTooManyCertificates,
+			Message: fmt.Sprintf("ConfigMap %s/%s contains %d unique certificates in %s, exceeding maximum of %d", cmRef.Namespace, cmRef.Name, len(certThumbprints), certificates.CABundleDataKey, maxCABundleCertificates),
+		}, nil
+	}
+	if len(certThumbprints) == 0 {
+		return bundleThumbprint, certThumbprints, true, metav1.Condition{
+			Type:    conditions.ConfigMapValid,
+			Status:  metav1.ConditionTrue,
+			Reason:  conditions.ReasonEmpty,
+			Message: fmt.Sprintf("ConfigMap %s/%s contains an empty CA bundle in %s", cmRef.Namespace, cmRef.Name, certificates.CABundleDataKey),
+		}, nil
+	}
+
+	return bundleThumbprint, certThumbprints, true, metav1.Condition{
+		Type:    conditions.ConfigMapValid,
+		Status:  metav1.ConditionTrue,
+		Reason:  conditions.ReasonValid,
+		Message: fmt.Sprintf("ConfigMap %s/%s contains valid CA bundle data in %s", cmRef.Namespace, cmRef.Name, certificates.CABundleDataKey),
+	}, nil
+}
+
+func (c *caBundleDefinitionController) desiredCABundle(
+	bundleThumbprint pkiv1.SHA256Digest,
+	certThumbprints []pkiv1.SHA256Digest,
+	latest *pkiv1.CABundle,
+	ordinal int64,
+) *pkiv1.CABundle {
 	if latest != nil && latest.Spec != nil && latest.Spec.Thumbprint == bundleThumbprint {
-		return nil, nil
+		return nil
 	}
 
 	return &pkiv1.CABundle{
@@ -264,7 +344,7 @@ func (c *caBundleDefinitionController) desiredCABundle(
 			CertificateThumbprints: certThumbprints,
 			Thumbprint:             bundleThumbprint,
 		},
-	}, nil
+	}
 }
 
 func nextCABundleOrdinal(def *pkiv1.CABundleDefinition) int64 {
