@@ -85,6 +85,12 @@ kind: CABundle
 metadata:
   name: ns-a-ca-0
 status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: all certificates in the CA bundle were resolved to declared sources
+    reason: Resolved
+    status: "True"
+    type: CertificatesResolved
   sources:
   - references:
     - configMap:

@@ -89,6 +89,14 @@ kind: CABundle
 metadata:
   name: openshift-kube-apiserver-operator-combined-ca-0
 status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: 'failed to parse source ConfigMap(s): openshift-kube-apiserver/user-client-ca:
+      data does not contain any PEM CERTIFICATE blocks; 1 of 2 certificate(s) could
+      not be resolved to any declared source: 18e276f2d7ff3b3b0da55c2584f655c4ca17eca650f42c7e837f21cbab52722f'
+    reason: InvalidSourceConfigMap
+    status: "False"
+    type: CertificatesResolved
   sources:
   - references:
     - signingCertificate:
