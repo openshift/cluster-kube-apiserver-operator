@@ -1,0 +1,108 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-leaf-certificate-controller
+description: |
+  Verifies behavior when a LeafCertificate's referenced LeafCertificateDefinition does not exist: an unverified LeafCertificate reports DefinitionNotFound on both IssuerVerified and IssuerResolved, while a previously verified LeafCertificate preserves IssuerVerified=True (Verified), its lastTransitionTime, and status.issuer.thumbprint while reporting IssuerResolved=False (DefinitionNotFound).
+name: definition-not-found
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/leafcertificates/missing-unverified-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificate
+metadata:
+  name: missing-unverified-0
+  resourceVersion: "100"
+spec:
+  algorithm: ECDSA-P-256
+  leafCertificateDefinition:
+    name: missing-unverified
+  thumbprint: 65dc425b7afd6c6dd696cee75db9a12fb16f5c381c7a496ecaca064ea3371d57
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/leafcertificates/missing-verified-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificate
+metadata:
+  name: missing-verified-0
+  resourceVersion: "100"
+spec:
+  algorithm: ECDSA-P-256
+  leafCertificateDefinition:
+    name: missing-verified
+  thumbprint: 65dc425b7afd6c6dd696cee75db9a12fb16f5c381c7a496ecaca064ea3371d57
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: leaf certificate issuer 8b98f96f014066b489c2b900a429f38efe08b800795f8fbd7e2f7053c261c333 verified
+    reason: Verified
+    status: "True"
+    type: IssuerVerified
+  issuer:
+    signingCertificate:
+      name: openshift-kube-apiserver-operator-aggregator-client-signer-0
+    thumbprint: 8b98f96f014066b489c2b900a429f38efe08b800795f8fbd7e2f7053c261c333
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/leafcertificates/missing-unverified-0/status?fieldManager=leaf-certificate-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-leaf-certificate-controller
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificate
+metadata:
+  name: missing-unverified-0
+  resourceVersion: "100"
+status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: LeafCertificateDefinition "missing-unverified" not found
+    reason: DefinitionNotFound
+    status: "False"
+    type: IssuerVerified
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: LeafCertificateDefinition "missing-unverified" not found
+    reason: DefinitionNotFound
+    status: "False"
+    type: IssuerResolved
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/leafcertificates/missing-verified-0/status?fieldManager=leaf-certificate-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-leaf-certificate-controller
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificate
+metadata:
+  name: missing-verified-0
+  resourceVersion: "100"
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: leaf certificate issuer 8b98f96f014066b489c2b900a429f38efe08b800795f8fbd7e2f7053c261c333
+      verified
+    reason: Verified
+    status: "True"
+    type: IssuerVerified
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: LeafCertificateDefinition "missing-verified" not found
+    reason: DefinitionNotFound
+    status: "False"
+    type: IssuerResolved
+  issuer:
+    thumbprint: 8b98f96f014066b489c2b900a429f38efe08b800795f8fbd7e2f7053c261c333
+
+-----------------------------------------

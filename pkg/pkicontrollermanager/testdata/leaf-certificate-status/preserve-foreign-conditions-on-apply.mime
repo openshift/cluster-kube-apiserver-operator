@@ -8,7 +8,7 @@ Content-Type: application/yaml
 controllers:
 - KubeAPIServerPKI-leaf-certificate-controller
 description: |
-  The LeafCertificate has conditions owned by another field manager. The controller's status apply includes the verified issuer thumbprint and SigningCertificate reference and omits status.conditions.
+  The LeafCertificate has conditions owned by another field manager. The controller's status apply includes the verified issuer thumbprint, SigningCertificate reference, and its own IssuerVerified/IssuerResolved conditions without disturbing the foreign Ready condition.
 name: preserve-foreign-conditions-on-apply
 
 ---------------------------------------
@@ -129,6 +129,18 @@ metadata:
   name: openshift-kube-apiserver-aggregator-client-0
   resourceVersion: "100"
 status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: leaf certificate issuer 8b98f96f014066b489c2b900a429f38efe08b800795f8fbd7e2f7053c261c333
+      verified
+    reason: Verified
+    status: "True"
+    type: IssuerVerified
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: resolved issuer to SigningCertificate "openshift-kube-apiserver-operator-aggregator-client-signer-0"
+    reason: SigningCertificateFound
+    status: "True"
+    type: IssuerResolved
   issuer:
     signingCertificate:
       name: openshift-kube-apiserver-operator-aggregator-client-signer-0
