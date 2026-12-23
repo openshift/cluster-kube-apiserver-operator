@@ -49,6 +49,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-config-managed
@@ -57,6 +72,13 @@ spec:
   - type: CABundleDefinition
     caBundleDefinition:
       name: openshift-kube-controller-manager-operator-csr-controller-ca
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-config-managed/csr-controller-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca
@@ -77,6 +99,22 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+        f:nextCABundleOrdinal: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-config-managed
@@ -86,6 +124,12 @@ spec:
     signingCertificateDefinition:
       name: openshift-kube-apiserver-operator-aggregator-client-signer
 status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-config-managed/kube-apiserver-aggregator-client-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
   nextCABundleOrdinal: 2
 
 ---------------------------------------
@@ -107,6 +151,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-config-managed
@@ -115,6 +174,13 @@ spec:
   - type: CABundleDefinition
     caBundleDefinition:
       name: openshift-kube-apiserver-client-ca
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-config-managed/kube-apiserver-client-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-server-ca
@@ -135,6 +201,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-config-managed
@@ -143,6 +224,13 @@ spec:
   - type: CABundleDefinition
     caBundleDefinition:
       name: openshift-kube-apiserver-kube-apiserver-server-ca
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-config-managed/kube-apiserver-server-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kubelet-serving-ca
@@ -163,6 +251,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-config-managed
@@ -171,6 +274,13 @@ spec:
   - type: CABundleDefinition
     caBundleDefinition:
       name: openshift-kube-apiserver-kubelet-serving-ca
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-config-managed/kubelet-serving-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-aggregator-client-ca
@@ -191,6 +301,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-kube-apiserver
@@ -199,6 +324,13 @@ spec:
   - type: CABundleDefinition
     caBundleDefinition:
       name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-kube-apiserver/aggregator-client-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-client-ca
@@ -219,6 +351,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-kube-apiserver
@@ -248,6 +395,13 @@ spec:
   - type: CABundleDefinition
     caBundleDefinition:
       name: openshift-kube-apiserver-operator-node-system-admin-ca
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-kube-apiserver/client-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-etcd-serving-ca
@@ -268,6 +422,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-kube-apiserver
@@ -277,6 +446,13 @@ spec:
     configMap:
       namespace: openshift-config
       name: etcd-serving-ca
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-kube-apiserver/etcd-serving-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-kube-apiserver-server-ca
@@ -297,6 +473,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-kube-apiserver
@@ -314,6 +505,13 @@ spec:
   - type: CABundleDefinition
     caBundleDefinition:
       name: openshift-kube-apiserver-operator-localhost-recovery-serving-ca
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-kube-apiserver/kube-apiserver-server-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-kubelet-serving-ca
@@ -334,6 +532,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-kube-apiserver
@@ -342,6 +555,13 @@ spec:
   - type: CABundleDefinition
     caBundleDefinition:
       name: openshift-config-managed-csr-controller-ca
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-kube-apiserver/kubelet-serving-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-client-ca
@@ -362,6 +582,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-kube-apiserver-operator
@@ -370,6 +605,13 @@ spec:
   - type: SigningCertificateDefinition
     signingCertificateDefinition:
       name: openshift-kube-apiserver-operator-kube-apiserver-to-kubelet-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-kube-apiserver-operator/kube-apiserver-to-kubelet-client-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-kube-control-plane-signer-ca
@@ -390,6 +632,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-kube-apiserver-operator
@@ -398,6 +655,13 @@ spec:
   - type: SigningCertificateDefinition
     signingCertificateDefinition:
       name: openshift-kube-apiserver-operator-kube-control-plane-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-kube-apiserver-operator/kube-control-plane-signer-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-loadbalancer-serving-ca
@@ -418,6 +682,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-kube-apiserver-operator
@@ -426,6 +705,13 @@ spec:
   - type: SigningCertificateDefinition
     signingCertificateDefinition:
       name: openshift-kube-apiserver-operator-loadbalancer-serving-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-kube-apiserver-operator/loadbalancer-serving-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-localhost-recovery-serving-ca
@@ -446,6 +732,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-kube-apiserver-operator
@@ -454,6 +755,13 @@ spec:
   - type: SigningCertificateDefinition
     signingCertificateDefinition:
       name: openshift-kube-apiserver-operator-localhost-recovery-serving-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-kube-apiserver-operator/localhost-recovery-serving-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-localhost-serving-ca
@@ -474,6 +782,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-kube-apiserver-operator
@@ -482,6 +805,13 @@ spec:
   - type: SigningCertificateDefinition
     signingCertificateDefinition:
       name: openshift-kube-apiserver-operator-localhost-serving-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-kube-apiserver-operator/localhost-serving-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-node-system-admin-ca
@@ -502,6 +832,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-kube-apiserver-operator
@@ -510,6 +855,13 @@ spec:
   - type: SigningCertificateDefinition
     signingCertificateDefinition:
       name: openshift-kube-apiserver-operator-node-system-admin-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-kube-apiserver-operator/node-system-admin-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-service-network-serving-ca
@@ -530,6 +882,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-kube-apiserver-operator
@@ -538,6 +905,13 @@ spec:
   - type: SigningCertificateDefinition
     signingCertificateDefinition:
       name: openshift-kube-apiserver-operator-service-network-serving-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-kube-apiserver-operator/service-network-serving-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-controller-manager-operator-csr-controller-ca
@@ -558,6 +932,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-kube-controller-manager-operator
@@ -569,6 +958,13 @@ spec:
   - type: CABundleDefinition
     caBundleDefinition:
       name: openshift-kube-controller-manager-operator-csr-controller-signer-ca
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-kube-controller-manager-operator/csr-controller-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-controller-manager-operator-csr-controller-signer-ca
@@ -589,6 +985,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-kube-controller-manager-operator
@@ -597,6 +1008,13 @@ spec:
   - type: SigningCertificateDefinition
     signingCertificateDefinition:
       name: openshift-kube-controller-manager-operator-csr-signer-signer
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-kube-controller-manager-operator/csr-controller-signer-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 ---------------------------------------
 Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-controller-manager-operator-csr-signer-ca
@@ -617,6 +1035,21 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-kube-controller-manager-operator
@@ -628,5 +1061,13 @@ spec:
   - type: SigningCertificateDefinition
     signingCertificateDefinition:
       name: openshift-kube-controller-manager-operator-csr-signer-signer
+
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-kube-controller-manager-operator/csr-signer-ca not found
+    reason: ConfigMapNotFound
+    status: "False"
+    type: ConfigMapValid
 
 -----------------------------------------

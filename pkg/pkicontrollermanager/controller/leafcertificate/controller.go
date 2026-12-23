@@ -13,6 +13,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/apimachinery/pkg/util/sets"
 	corev1listers "k8s.io/client-go/listers/core/v1"
+	"k8s.io/utils/clock"
 
 	pkiv1 "github.com/openshift/api/pki/v1"
 	applypkiv1 "github.com/openshift/client-go/pki/applyconfigurations/pki/v1"
@@ -23,6 +24,7 @@ import (
 	"github.com/openshift/library-go/pkg/operator/events"
 
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/certificates"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/conditions"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/index"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/ordinal"
 )
@@ -32,8 +34,9 @@ const (
 	ControllerName = "leaf-certificate-controller"
 )
 
-// leafCertificateController reconciles status.issuer on LeafCertificate
-// objects. Its workqueue is keyed by individual LeafCertificate metadata.name.
+// leafCertificateController reconciles status.issuer and status.conditions on
+// LeafCertificate objects. Its workqueue is keyed by individual LeafCertificate
+// metadata.name.
 type leafCertificateController struct {
 	leafCertDefLister    pkiv1listers.LeafCertificateDefinitionLister
 	leafCertLister       pkiv1listers.LeafCertificateLister
@@ -45,11 +48,12 @@ type leafCertificateController struct {
 	signerDefsBySecret   index.Index[types.NamespacedName, *pkiv1.SigningCertificateDefinition]
 	secretLister         corev1listers.SecretLister
 	pkiClient            pkiv1client.PkiV1Interface
+	clock                clock.PassiveClock
 }
 
 // NewLeafCertificateController constructs a library-go controller that
-// reconciles status.issuer on LeafCertificate objects, keyed by LeafCertificate
-// name.
+// reconciles status.issuer and status.conditions on LeafCertificate objects,
+// keyed by LeafCertificate name.
 func NewLeafCertificateController(
 	instanceName string,
 	leafCertDefInformer pkiv1informers.LeafCertificateDefinitionInformer,
@@ -59,6 +63,7 @@ func NewLeafCertificateController(
 	secretInformer factory.Informer,
 	secretLister corev1listers.SecretLister,
 	pkiClient pkiv1client.PkiV1Interface,
+	clk clock.PassiveClock,
 	eventRecorder events.Recorder,
 ) (factory.Controller, error) {
 	leafCertsByDef, err := index.LeafCertificatesByDefinition(leafCertInformer)
@@ -93,6 +98,7 @@ func NewLeafCertificateController(
 		signerDefsBySecret:   signerDefsBySecret,
 		secretLister:         secretLister,
 		pkiClient:            pkiClient,
+		clock:                clk,
 	}
 
 	controllerInstanceName := factory.ControllerInstanceName(instanceName, ControllerName)
@@ -204,6 +210,13 @@ func (c *leafCertificateController) insertLeafNamesForDefinition(keys sets.Set[s
 	}
 }
 
+type issuerVerification struct {
+	verified   bool
+	thumbprint pkiv1.SHA256Digest
+	reason     string
+	message    string
+}
+
 func (c *leafCertificateController) sync(ctx context.Context, syncCtx factory.SyncContext) error {
 	leafName := syncCtx.QueueKey()
 
@@ -218,46 +231,121 @@ func (c *leafCertificateController) sync(ctx context.Context, syncCtx factory.Sy
 		return nil
 	}
 
+	var existingConditions []metav1.Condition
+	var priorThumbprint pkiv1.SHA256Digest
+	if lc.Status != nil {
+		existingConditions = lc.Status.Conditions
+		if lc.Status.Issuer != nil {
+			priorThumbprint = lc.Status.Issuer.Thumbprint
+		}
+	}
+
 	defName := lc.Spec.LeafCertificateDefinition.Name
 	def, err := c.leafCertDefLister.Get(defName)
-	if apierrors.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
+	if err != nil && !apierrors.IsNotFound(err) {
 		return fmt.Errorf("failed to get LeafCertificateDefinition %q for LeafCertificate %q: %w", defName, lc.Name, err)
 	}
-	if def.Spec == nil {
-		return nil
+
+	var (
+		issuerApply  *applypkiv1.IssuerThumbprintApplyConfiguration
+		verifiedCond metav1.Condition
+		resolvedCond metav1.Condition
+	)
+
+	if apierrors.IsNotFound(err) {
+		if priorThumbprint != "" {
+			issuerApply = applypkiv1.IssuerThumbprint().WithThumbprint(priorThumbprint)
+			verifiedCond = metav1.Condition{
+				Type:    conditions.IssuerVerified,
+				Status:  metav1.ConditionTrue,
+				Reason:  conditions.ReasonVerified,
+				Message: fmt.Sprintf("leaf certificate issuer %s verified", priorThumbprint),
+			}
+		} else {
+			verifiedCond = metav1.Condition{
+				Type:    conditions.IssuerVerified,
+				Status:  metav1.ConditionFalse,
+				Reason:  conditions.ReasonDefinitionNotFound,
+				Message: fmt.Sprintf("LeafCertificateDefinition %q not found", defName),
+			}
+		}
+		resolvedCond = metav1.Condition{
+			Type:    conditions.IssuerResolved,
+			Status:  metav1.ConditionFalse,
+			Reason:  conditions.ReasonDefinitionNotFound,
+			Message: fmt.Sprintf("LeafCertificateDefinition %q not found", defName),
+		}
+	} else {
+		if def.Spec == nil {
+			return nil
+		}
+
+		res, err := c.resolveIssuer(def, lc.Spec.Thumbprint)
+		if err != nil {
+			return err
+		}
+
+		// Preserve a previously-verified issuer thumbprint if the backing Secret
+		// or signer Secret has since rotated or is absent.
+		if !res.verified && priorThumbprint != "" {
+			res = issuerVerification{verified: true, thumbprint: priorThumbprint}
+		}
+
+		if !res.verified {
+			verifiedCond = metav1.Condition{
+				Type:    conditions.IssuerVerified,
+				Status:  metav1.ConditionFalse,
+				Reason:  res.reason,
+				Message: res.message,
+			}
+			resolvedCond = metav1.Condition{
+				Type:    conditions.IssuerResolved,
+				Status:  metav1.ConditionFalse,
+				Reason:  conditions.ReasonIssuerNotVerified,
+				Message: "leaf certificate issuer has not been verified",
+			}
+		} else {
+			verifiedCond = metav1.Condition{
+				Type:    conditions.IssuerVerified,
+				Status:  metav1.ConditionTrue,
+				Reason:  conditions.ReasonVerified,
+				Message: fmt.Sprintf("leaf certificate issuer %s verified", res.thumbprint),
+			}
+			issuerApply = applypkiv1.IssuerThumbprint().WithThumbprint(res.thumbprint)
+			signerDefName := ""
+			if def.Spec.SigningCertificateDefinition != nil {
+				signerDefName = def.Spec.SigningCertificateDefinition.Name
+			}
+			if scName := c.resolveSigningCertificateName(signerDefName, res.thumbprint); scName != "" {
+				issuerApply.WithSigningCertificate(
+					applypkiv1.SigningCertificateReference().WithName(scName),
+				)
+				resolvedCond = metav1.Condition{
+					Type:    conditions.IssuerResolved,
+					Status:  metav1.ConditionTrue,
+					Reason:  conditions.ReasonSigningCertificateFound,
+					Message: fmt.Sprintf("resolved issuer to SigningCertificate %q", scName),
+				}
+			} else {
+				resolvedCond = metav1.Condition{
+					Type:    conditions.IssuerResolved,
+					Status:  metav1.ConditionFalse,
+					Reason:  conditions.ReasonSigningCertificateNotFound,
+					Message: fmt.Sprintf("no SigningCertificate found for SigningCertificateDefinition %q with thumbprint %s", signerDefName, res.thumbprint),
+				}
+			}
+		}
 	}
 
-	issuerTP, err := c.resolveIssuerThumbprint(def, lc.Spec.Thumbprint)
-	if err != nil {
-		return err
+	now := c.clock.Now()
+	statusSpec := applypkiv1.LeafCertificateStatus().WithConditions(
+		conditions.ApplyConfiguration(existingConditions, verifiedCond, now),
+		conditions.ApplyConfiguration(existingConditions, resolvedCond, now),
+	)
+	if issuerApply != nil {
+		statusSpec.WithIssuer(issuerApply)
 	}
-	// Preserve a previously-verified issuer thumbprint if the
-	// backing Secret or signer Secret has since rotated or is
-	// absent.
-	if issuerTP == "" && lc.Status != nil && lc.Status.Issuer != nil {
-		issuerTP = lc.Status.Issuer.Thumbprint
-	}
-
-	statusApply := applypkiv1.LeafCertificate(lc.Name)
-	if issuerTP != "" {
-		signerDefName := ""
-		if def.Spec.SigningCertificateDefinition != nil {
-			signerDefName = def.Spec.SigningCertificateDefinition.Name
-		}
-		issuerApply := applypkiv1.IssuerThumbprint().WithThumbprint(issuerTP)
-		if scName := c.resolveSigningCertificateName(signerDefName, issuerTP); scName != "" {
-			issuerApply.WithSigningCertificate(
-				applypkiv1.SigningCertificateReference().WithName(scName),
-			)
-		}
-		statusApply.WithStatus(
-			applypkiv1.LeafCertificateStatus().
-				WithIssuer(issuerApply),
-		)
-	}
+	statusApply := applypkiv1.LeafCertificate(lc.Name).WithStatus(statusSpec)
 
 	extracted, err := applypkiv1.ExtractLeafCertificateStatus(lc, ControllerName)
 	if err != nil {
@@ -267,7 +355,9 @@ func (c *leafCertificateController) sync(ctx context.Context, syncCtx factory.Sy
 		return nil
 	}
 
-	statusApply.WithResourceVersion(lc.ResourceVersion)
+	if lc.ResourceVersion != "" {
+		statusApply.WithResourceVersion(lc.ResourceVersion)
+	}
 	if _, err := c.pkiClient.LeafCertificates().ApplyStatus(
 		ctx,
 		statusApply,
@@ -276,41 +366,61 @@ func (c *leafCertificateController) sync(ctx context.Context, syncCtx factory.Sy
 			Force:        true,
 		},
 	); err != nil {
-		return fmt.Errorf("failed to apply status.issuer on LeafCertificate %q: %w", lc.Name, err)
+		return fmt.Errorf("failed to apply status on LeafCertificate %q: %w", lc.Name, err)
 	}
-	syncCtx.Recorder().Eventf("LeafCertificateStatusApplied", "Applied status.issuer on LeafCertificate %q (issuerThumbprint=%s)", lc.Name, issuerTP)
 	return nil
 }
 
-// resolveIssuerThumbprint reads the leaf Secret referenced by def.Spec.Secret;
-// if its current tls.crt matches leafThumbprint, it cryptographically verifies
-// the issuer from either the embedded certificate chain or the live signer
-// Secret referenced by def.Spec.SigningCertificateDefinition.
-func (c *leafCertificateController) resolveIssuerThumbprint(
+// resolveIssuer reads the leaf Secret referenced by def.Spec.Secret; if its
+// current tls.crt matches leafThumbprint, it cryptographically verifies the
+// issuer from either the embedded certificate chain or the live signer Secret
+// referenced by def.Spec.SigningCertificateDefinition.
+func (c *leafCertificateController) resolveIssuer(
 	def *pkiv1.LeafCertificateDefinition,
 	leafThumbprint pkiv1.SHA256Digest,
-) (pkiv1.SHA256Digest, error) {
+) (issuerVerification, error) {
 	if def.Spec == nil || def.Spec.Secret == nil || def.Spec.Secret.Namespace == "" || def.Spec.Secret.Name == "" {
-		return "", nil
+		return issuerVerification{
+			reason:  conditions.ReasonSecretNotFound,
+			message: fmt.Sprintf("LeafCertificateDefinition %q has incomplete secret reference", def.Name),
+		}, nil
 	}
 	if c.secretLister == nil {
-		return "", nil
+		return issuerVerification{
+			reason:  conditions.ReasonSecretNotFound,
+			message: fmt.Sprintf("Secret %s/%s not found", def.Spec.Secret.Namespace, def.Spec.Secret.Name),
+		}, nil
 	}
 
 	leafSecret, err := c.secretLister.Secrets(def.Spec.Secret.Namespace).Get(def.Spec.Secret.Name)
 	if apierrors.IsNotFound(err) {
-		return "", nil
+		return issuerVerification{
+			reason:  conditions.ReasonSecretNotFound,
+			message: fmt.Sprintf("Secret %s/%s not found", def.Spec.Secret.Namespace, def.Spec.Secret.Name),
+		}, nil
 	}
 	if err != nil {
-		return "", fmt.Errorf("failed to get leaf Secret %s/%s for LeafCertificateDefinition %q: %w", def.Spec.Secret.Namespace, def.Spec.Secret.Name, def.Name, err)
+		return issuerVerification{}, fmt.Errorf("failed to get leaf Secret %s/%s for LeafCertificateDefinition %q: %w", def.Spec.Secret.Namespace, def.Spec.Secret.Name, def.Name, err)
 	}
 
 	certs, ok, parseErr := certificates.FromSecret(leafSecret)
-	if parseErr != nil || !ok {
-		return "", nil
+	if parseErr != nil {
+		return issuerVerification{
+			reason:  conditions.ReasonInvalidCertificateData,
+			message: fmt.Sprintf("failed to parse certificate from Secret %s/%s: %v", def.Spec.Secret.Namespace, def.Spec.Secret.Name, parseErr),
+		}, nil
+	}
+	if !ok {
+		return issuerVerification{
+			reason:  conditions.ReasonMissingCertificateData,
+			message: fmt.Sprintf("Secret %s/%s does not contain certificate data in %s", def.Spec.Secret.Namespace, def.Spec.Secret.Name, corev1.TLSCertKey),
+		}, nil
 	}
 	if certificates.Thumbprint(certs[0]) != leafThumbprint {
-		return "", nil
+		return issuerVerification{
+			reason:  conditions.ReasonCertificateRotated,
+			message: fmt.Sprintf("Secret %s/%s contains a different certificate thumbprint than %s", def.Spec.Secret.Namespace, def.Spec.Secret.Name, leafThumbprint),
+		}, nil
 	}
 
 	return c.verifyIssuer(def, certs)
@@ -319,55 +429,96 @@ func (c *leafCertificateController) resolveIssuerThumbprint(
 func (c *leafCertificateController) verifyIssuer(
 	def *pkiv1.LeafCertificateDefinition,
 	certs []*x509.Certificate,
-) (pkiv1.SHA256Digest, error) {
+) (issuerVerification, error) {
 	leaf := certs[0]
 
 	// 1. Check embedded issuer certificates in the leaf Secret's tls.crt chain.
 	for _, candidate := range certs[1:] {
 		if certificates.IsIssuedBy(leaf, candidate) {
-			return certificates.Thumbprint(candidate), nil
+			return issuerVerification{verified: true, thumbprint: certificates.Thumbprint(candidate)}, nil
 		}
 	}
 
 	// 2. Check the live signer Secret referenced by def.Spec.SigningCertificateDefinition.
+	failure := issuerVerification{}
 	if def.Spec == nil || def.Spec.SigningCertificateDefinition == nil || def.Spec.SigningCertificateDefinition.Name == "" {
-		return "", nil
-	}
-	if c.signingCertDefLister == nil || c.secretLister == nil {
-		return "", nil
-	}
-
-	signerDefName := def.Spec.SigningCertificateDefinition.Name
-	signerDef, err := c.signingCertDefLister.Get(signerDefName)
-	if apierrors.IsNotFound(err) {
-		return "", nil
-	}
-	if err != nil {
-		return "", fmt.Errorf("failed to get SigningCertificateDefinition %q for LeafCertificateDefinition %q: %w", signerDefName, def.Name, err)
-	}
-	if signerDef.Spec == nil || signerDef.Spec.Secret == nil || signerDef.Spec.Secret.Namespace == "" || signerDef.Spec.Secret.Name == "" {
-		return "", nil
-	}
-
-	signerSecret, err := c.secretLister.Secrets(signerDef.Spec.Secret.Namespace).Get(signerDef.Spec.Secret.Name)
-	if apierrors.IsNotFound(err) {
-		return "", nil
-	}
-	if err != nil {
-		return "", fmt.Errorf("failed to get signer Secret %s/%s for LeafCertificateDefinition %q: %w", signerDef.Spec.Secret.Namespace, signerDef.Spec.Secret.Name, def.Name, err)
-	}
-
-	signerCerts, ok, parseErr := certificates.FromSecret(signerSecret)
-	if parseErr != nil || !ok {
-		return "", nil
-	}
-	for _, signerCert := range signerCerts {
-		if certificates.IsIssuedBy(leaf, signerCert) {
-			return certificates.Thumbprint(signerCert), nil
+		failure = issuerVerification{
+			reason:  conditions.ReasonSignerDefinitionNotFound,
+			message: fmt.Sprintf("LeafCertificateDefinition %q does not specify a signingCertificateDefinition", def.Name),
+		}
+	} else {
+		signerDefName := def.Spec.SigningCertificateDefinition.Name
+		if c.signingCertDefLister == nil {
+			failure = issuerVerification{
+				reason:  conditions.ReasonSignerDefinitionNotFound,
+				message: fmt.Sprintf("signer SigningCertificateDefinition %q not found", signerDefName),
+			}
+		} else {
+			signerDef, err := c.signingCertDefLister.Get(signerDefName)
+			switch {
+			case apierrors.IsNotFound(err):
+				failure = issuerVerification{
+					reason:  conditions.ReasonSignerDefinitionNotFound,
+					message: fmt.Sprintf("signer SigningCertificateDefinition %q not found", signerDefName),
+				}
+			case err != nil:
+				return issuerVerification{}, fmt.Errorf("failed to get SigningCertificateDefinition %q for LeafCertificateDefinition %q: %w", signerDefName, def.Name, err)
+			case signerDef.Spec == nil || signerDef.Spec.Secret == nil || signerDef.Spec.Secret.Namespace == "" || signerDef.Spec.Secret.Name == "":
+				failure = issuerVerification{
+					reason:  conditions.ReasonSignerSecretNotFound,
+					message: fmt.Sprintf("signer SigningCertificateDefinition %q has incomplete secret reference", signerDefName),
+				}
+			case c.secretLister == nil:
+				failure = issuerVerification{
+					reason:  conditions.ReasonSignerSecretNotFound,
+					message: fmt.Sprintf("signer Secret %s/%s not found", signerDef.Spec.Secret.Namespace, signerDef.Spec.Secret.Name),
+				}
+			default:
+				signerSecret, err := c.secretLister.Secrets(signerDef.Spec.Secret.Namespace).Get(signerDef.Spec.Secret.Name)
+				switch {
+				case apierrors.IsNotFound(err):
+					failure = issuerVerification{
+						reason:  conditions.ReasonSignerSecretNotFound,
+						message: fmt.Sprintf("signer Secret %s/%s not found", signerDef.Spec.Secret.Namespace, signerDef.Spec.Secret.Name),
+					}
+				case err != nil:
+					return issuerVerification{}, fmt.Errorf("failed to get signer Secret %s/%s for LeafCertificateDefinition %q: %w", signerDef.Spec.Secret.Namespace, signerDef.Spec.Secret.Name, def.Name, err)
+				default:
+					signerCerts, ok, parseErr := certificates.FromSecret(signerSecret)
+					switch {
+					case parseErr != nil:
+						failure = issuerVerification{
+							reason:  conditions.ReasonSignerSecretInvalidCertificateData,
+							message: fmt.Sprintf("failed to parse certificate from signer Secret %s/%s: %v", signerDef.Spec.Secret.Namespace, signerDef.Spec.Secret.Name, parseErr),
+						}
+					case !ok:
+						failure = issuerVerification{
+							reason:  conditions.ReasonSignerSecretMissingCertificateData,
+							message: fmt.Sprintf("signer Secret %s/%s does not contain certificate data in %s", signerDef.Spec.Secret.Namespace, signerDef.Spec.Secret.Name, corev1.TLSCertKey),
+						}
+					default:
+						for _, signerCert := range signerCerts {
+							if certificates.IsIssuedBy(leaf, signerCert) {
+								return issuerVerification{verified: true, thumbprint: certificates.Thumbprint(signerCert)}, nil
+							}
+						}
+						failure = issuerVerification{
+							reason:  conditions.ReasonSignatureVerificationFailed,
+							message: fmt.Sprintf("leaf certificate signature could not be verified against embedded chain or signer Secret %s/%s", signerDef.Spec.Secret.Namespace, signerDef.Spec.Secret.Name),
+						}
+					}
+				}
+			}
 		}
 	}
 
-	return "", nil
+	if certificates.IsIssuedBy(leaf, leaf) {
+		return issuerVerification{
+			reason:  conditions.ReasonSelfSigned,
+			message: "leaf certificate is self-signed",
+		}, nil
+	}
+	return failure, nil
 }
 
 func (c *leafCertificateController) resolveSigningCertificateName(signerDefName string, issuerThumbprint pkiv1.SHA256Digest) string {

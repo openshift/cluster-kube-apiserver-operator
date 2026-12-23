@@ -74,6 +74,13 @@ metadata:
   name: openshift-kube-apiserver-operator-aggregator-client-signer
   resourceVersion: "101"
 status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: Secret openshift-kube-apiserver-operator/aggregator-client-signer contains
+      valid certificate data in tls.crt
+    reason: Valid
+    status: "True"
+    type: SecretValid
   nextSigningCertificateOrdinal: 1
 
 -----------------------------------------

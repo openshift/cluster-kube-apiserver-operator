@@ -1,0 +1,103 @@
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="-------------------------------------"
+
+---------------------------------------
+Content-Disposition: inline; filename=scenario.yaml
+Content-Type: application/yaml
+
+controllers:
+- KubeAPIServerPKI-ca-bundle-controller
+description: |
+  Verifies that when a raw ConfigMap source contains malformed PEM, ca-bundle-controller reports CertificatesResolved=False (InvalidSourceConfigMap) even when every thumbprint in the CABundle already matched another declared source, because complete attribution across all sources could not be established.
+name: invalid-source-configmap-all-matched
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundledefinitions/openshift-kube-apiserver-operator-combined-ca
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-kube-apiserver-operator-combined-ca
+spec:
+  configMap:
+    namespace: openshift-kube-apiserver-operator
+    name: combined-ca
+  sources:
+  - type: SigningCertificateDefinition
+    signingCertificateDefinition:
+      name: openshift-kube-apiserver-operator-aggregator-client-signer
+  - type: ConfigMap
+    configMap:
+      namespace: openshift-kube-apiserver
+      name: user-client-ca
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/cabundles/openshift-kube-apiserver-operator-combined-ca-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-kube-apiserver-operator-combined-ca-0
+  resourceVersion: "100"
+spec:
+  caBundleDefinition:
+    name: openshift-kube-apiserver-operator-combined-ca
+  certificateThumbprints:
+  - e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+  thumbprint: ceab52e0a1c6faee817d1af8941d94b21dc2cd425280edd1fa5609c60478643f
+
+---------------------------------------
+Content-Location: /apis/pki.openshift.io/v1/signingcertificates/openshift-kube-apiserver-operator-aggregator-client-signer-0
+Content-Type: application/yaml
+
+apiVersion: pki.openshift.io/v1
+kind: SigningCertificate
+metadata:
+  name: openshift-kube-apiserver-operator-aggregator-client-signer-0
+spec:
+  signingCertificateDefinition:
+    name: openshift-kube-apiserver-operator-aggregator-client-signer
+  thumbprint: e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+
+---------------------------------------
+Content-Location: /api/v1/namespaces/openshift-kube-apiserver/configmaps/user-client-ca
+Content-Type: application/yaml
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: user-client-ca
+  namespace: openshift-kube-apiserver
+data:
+  ca-bundle.crt: not-a-valid-pem
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundles/openshift-kube-apiserver-operator-combined-ca-0/status?fieldManager=ca-bundle-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-controller
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-kube-apiserver-operator-combined-ca-0
+  resourceVersion: "100"
+status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: 'failed to parse source ConfigMap(s): openshift-kube-apiserver/user-client-ca:
+      data does not contain any PEM CERTIFICATE blocks'
+    reason: InvalidSourceConfigMap
+    status: "False"
+    type: CertificatesResolved
+  sources:
+  - references:
+    - signingCertificate:
+        name: openshift-kube-apiserver-operator-aggregator-client-signer-0
+      type: SigningCertificate
+    thumbprint: e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
+
+-----------------------------------------

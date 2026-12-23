@@ -98,6 +98,13 @@ kind: CABundle
 metadata:
   name: openshift-kube-apiserver-operator-node-system-admin-ca-1
 status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: '1 of 2 certificate(s) could not be resolved to any declared source:
+      e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4'
+    reason: UnresolvedCertificates
+    status: "False"
+    type: CertificatesResolved
   sources:
   - references:
     - signingCertificate:

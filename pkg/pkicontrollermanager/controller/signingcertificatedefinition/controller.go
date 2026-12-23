@@ -2,14 +2,17 @@ package signingcertificatedefinition
 
 import (
 	"context"
+	"crypto/x509"
 	"fmt"
 	"time"
 
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/equality"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	corev1listers "k8s.io/client-go/listers/core/v1"
 	"k8s.io/client-go/tools/cache"
+	"k8s.io/utils/clock"
 
 	pkiv1 "github.com/openshift/api/pki/v1"
 	applypkiv1 "github.com/openshift/client-go/pki/applyconfigurations/pki/v1"
@@ -20,6 +23,7 @@ import (
 	"github.com/openshift/library-go/pkg/operator/events"
 
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/certificates"
+	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/conditions"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/index"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/informers"
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/pkicontrollermanager/ordinal"
@@ -47,6 +51,7 @@ type signingCertificateDefinitionController struct {
 	signingCertsByDef    index.Index[string, *pkiv1.SigningCertificate]
 	secretLister         corev1listers.SecretLister
 	pkiClient            pkiv1client.PkiV1Interface
+	clock                clock.PassiveClock
 }
 
 // NewSigningCertificateDefinitionController constructs a library-go controller
@@ -59,6 +64,7 @@ func NewSigningCertificateDefinitionController(
 	signingCertInformer pkiv1informers.SigningCertificateInformer,
 	kubeInformers informers.SingleObjectKubeInformers,
 	pkiClient pkiv1client.PkiV1Interface,
+	clk clock.PassiveClock,
 	eventRecorder events.Recorder,
 ) (factory.Controller, error) {
 	if defName == "" {
@@ -85,6 +91,7 @@ func NewSigningCertificateDefinitionController(
 		signingCertsByDef:    signingCertsByDef,
 		secretLister:         secretInformer.Lister(),
 		pkiClient:            pkiClient,
+		clock:                clk,
 	}
 
 	controllerName := fmt.Sprintf("%s-%s", ControllerName, defName)
@@ -135,7 +142,7 @@ func extractObject[T any](obj any) (T, bool) {
 	return zero, false
 }
 
-func (c *signingCertificateDefinitionController) sync(ctx context.Context, syncCtx factory.SyncContext) error {
+func (c *signingCertificateDefinitionController) sync(ctx context.Context, _ factory.SyncContext) error {
 	specApplySpec := applypkiv1.SigningCertificateDefinitionSpec().
 		WithSecret(applypkiv1.SecretReference().
 			WithNamespace(c.spec.Secret.Namespace).
@@ -175,7 +182,6 @@ func (c *signingCertificateDefinitionController) sync(ctx context.Context, syncC
 		); err != nil {
 			return fmt.Errorf("failed to apply SigningCertificateDefinition %q: %w", c.defName, err)
 		}
-		syncCtx.Recorder().Eventf("SigningCertificateDefinitionApplied", "Applied SigningCertificateDefinition %q for Secret %s/%s", c.defName, c.spec.Secret.Namespace, c.spec.Secret.Name)
 		return nil
 	}
 
@@ -186,15 +192,33 @@ func (c *signingCertificateDefinitionController) sync(ctx context.Context, syncC
 	latest, latestOrdinal := ordinal.FindLatest(c.defName, certs)
 
 	nextOrdinal := nextSigningCertificateOrdinal(def)
-	// Advance the high-water mark only from the informer cache. Until the
-	// create is observed, every retry must target the same instance name.
-	if observedNext := latestOrdinal + 1; observedNext > nextOrdinal {
-		statusApply := applypkiv1.SigningCertificateDefinition(c.defName).
-			WithResourceVersion(def.ResourceVersion).
-			WithStatus(
-				applypkiv1.SigningCertificateDefinitionStatus().
-					WithNextSigningCertificateOrdinal(observedNext),
-			)
+	observedNext := latestOrdinal + 1
+	desiredNext := max(nextOrdinal, observedNext)
+
+	observedCerts, secretCond, err := c.observeSecret()
+	if err != nil {
+		return err
+	}
+
+	var existingConditions []metav1.Condition
+	if def.Status != nil {
+		existingConditions = def.Status.Conditions
+	}
+	statusSpec := applypkiv1.SigningCertificateDefinitionStatus().
+		WithConditions(conditions.ApplyConfiguration(existingConditions, secretCond, c.clock.Now()))
+	if desiredNext > 0 {
+		statusSpec.WithNextSigningCertificateOrdinal(desiredNext)
+	}
+	statusApply := applypkiv1.SigningCertificateDefinition(c.defName).WithStatus(statusSpec)
+
+	extractedStatus, err := applypkiv1.ExtractSigningCertificateDefinitionStatus(def, ControllerName)
+	if err != nil {
+		return fmt.Errorf("failed to extract status managed fields for SigningCertificateDefinition %q: %w", c.defName, err)
+	}
+	if !equality.Semantic.DeepEqual(extractedStatus, statusApply) {
+		if def.ResourceVersion != "" {
+			statusApply.WithResourceVersion(def.ResourceVersion)
+		}
 		if _, err := c.pkiClient.SigningCertificateDefinitions().ApplyStatus(
 			ctx,
 			statusApply,
@@ -203,19 +227,27 @@ func (c *signingCertificateDefinitionController) sync(ctx context.Context, syncC
 				Force:        true,
 			},
 		); err != nil {
-			return fmt.Errorf("failed to update status.nextSigningCertificateOrdinal on SigningCertificateDefinition %q: %w", c.defName, err)
+			return fmt.Errorf("failed to apply status on SigningCertificateDefinition %q: %w", c.defName, err)
 		}
+	}
+
+	// Advance the high-water mark only from the informer cache. Until the
+	// create is observed, every retry must target the same instance name.
+	if observedNext > nextOrdinal {
 		return nil
 	}
 
-	newCert, err := c.desiredSigningCertificate(latest, nextOrdinal)
-	if err != nil || newCert == nil {
-		return err
+	if len(observedCerts) == 0 {
+		return nil
+	}
+
+	newCert := c.desiredSigningCertificate(observedCerts[0], latest, nextOrdinal)
+	if newCert == nil {
+		return nil
 	}
 	if _, err := c.pkiClient.SigningCertificates().Create(ctx, newCert, metav1.CreateOptions{}); err != nil {
 		return ordinal.CreateError(fmt.Errorf("failed to create SigningCertificate %q: %w", newCert.Name, err), newCert.Name, c.defName, c.instanceLister.Get, definitionNameOf)
 	}
-	syncCtx.Recorder().Eventf("SigningCertificateCreated", "Created SigningCertificate %q for Secret %s/%s (thumbprint=%s)", newCert.Name, c.spec.Secret.Namespace, c.spec.Secret.Name, newCert.Spec.Thumbprint)
 	return nil
 }
 
@@ -226,30 +258,55 @@ func definitionNameOf(cert *pkiv1.SigningCertificate) string {
 	return cert.Spec.SigningCertificateDefinition.Name
 }
 
-func (c *signingCertificateDefinitionController) desiredSigningCertificate(
-	latest *pkiv1.SigningCertificate,
-	ordinal int64,
-) (*pkiv1.SigningCertificate, error) {
+func (c *signingCertificateDefinitionController) observeSecret() ([]*x509.Certificate, metav1.Condition, error) {
 	secretRef := c.spec.Secret
 	secret, err := c.secretLister.Secrets(secretRef.Namespace).Get(secretRef.Name)
 	if apierrors.IsNotFound(err) {
-		return nil, nil
+		return nil, metav1.Condition{
+			Type:    conditions.SecretValid,
+			Status:  metav1.ConditionFalse,
+			Reason:  conditions.ReasonSecretNotFound,
+			Message: fmt.Sprintf("Secret %s/%s not found", secretRef.Namespace, secretRef.Name),
+		}, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("failed to get Secret %s/%s for SigningCertificateDefinition %q: %w", secretRef.Namespace, secretRef.Name, c.defName, err)
+		return nil, metav1.Condition{}, fmt.Errorf("failed to get Secret %s/%s for SigningCertificateDefinition %q: %w", secretRef.Namespace, secretRef.Name, c.defName, err)
 	}
 
-	certs, ok, err := certificates.FromSecret(secret)
-	if err != nil {
-		return nil, fmt.Errorf("failed to parse certificate from Secret %s/%s for SigningCertificateDefinition %q: %w", secretRef.Namespace, secretRef.Name, c.defName, err)
+	certs, ok, parseErr := certificates.FromSecret(secret)
+	if parseErr != nil {
+		return nil, metav1.Condition{
+			Type:    conditions.SecretValid,
+			Status:  metav1.ConditionFalse,
+			Reason:  conditions.ReasonInvalidCertificateData,
+			Message: fmt.Sprintf("failed to parse certificate from Secret %s/%s: %v", secretRef.Namespace, secretRef.Name, parseErr),
+		}, nil
 	}
 	if !ok {
-		return nil, nil
+		return nil, metav1.Condition{
+			Type:    conditions.SecretValid,
+			Status:  metav1.ConditionFalse,
+			Reason:  conditions.ReasonMissingCertificateData,
+			Message: fmt.Sprintf("Secret %s/%s does not contain certificate data in %s", secretRef.Namespace, secretRef.Name, corev1.TLSCertKey),
+		}, nil
 	}
 
-	thumbprint := certificates.Thumbprint(certs[0])
+	return certs, metav1.Condition{
+		Type:    conditions.SecretValid,
+		Status:  metav1.ConditionTrue,
+		Reason:  conditions.ReasonValid,
+		Message: fmt.Sprintf("Secret %s/%s contains valid certificate data in %s", secretRef.Namespace, secretRef.Name, corev1.TLSCertKey),
+	}, nil
+}
+
+func (c *signingCertificateDefinitionController) desiredSigningCertificate(
+	cert *x509.Certificate,
+	latest *pkiv1.SigningCertificate,
+	ordinal int64,
+) *pkiv1.SigningCertificate {
+	thumbprint := certificates.Thumbprint(cert)
 	if latest != nil && latest.Spec != nil && latest.Spec.Thumbprint == thumbprint {
-		return nil, nil
+		return nil
 	}
 
 	return &pkiv1.SigningCertificate{
@@ -260,10 +317,10 @@ func (c *signingCertificateDefinitionController) desiredSigningCertificate(
 			SigningCertificateDefinition: &pkiv1.SigningCertificateDefinitionReference{
 				Name: c.defName,
 			},
-			Algorithm:  certificates.Algorithm(certs[0]),
+			Algorithm:  certificates.Algorithm(cert),
 			Thumbprint: thumbprint,
 		},
-	}, nil
+	}
 }
 
 func nextSigningCertificateOrdinal(def *pkiv1.SigningCertificateDefinition) int64 {

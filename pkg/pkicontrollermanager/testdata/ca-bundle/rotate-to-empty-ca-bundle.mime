@@ -31,6 +31,22 @@ metadata:
         f:sources: {}
     manager: ca-bundle-definition-controller
     operation: Apply
+  - apiVersion: pki.openshift.io/v1
+    fieldsType: FieldsV1
+    fieldsV1:
+      f:status:
+        f:conditions:
+          k:{"type":"ConfigMapValid"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
+        f:nextCABundleOrdinal: {}
+    manager: ca-bundle-definition-controller
+    operation: Apply
+    subresource: status
 spec:
   configMap:
     namespace: openshift-config-managed
@@ -40,6 +56,12 @@ spec:
     signingCertificateDefinition:
       name: openshift-kube-apiserver-operator-aggregator-client-signer
 status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-config-managed/kube-apiserver-aggregator-client-ca contains valid CA bundle data in ca-bundle.crt
+    reason: Valid
+    status: "True"
+    type: ConfigMapValid
   nextCABundleOrdinal: 1
 
 ---------------------------------------
@@ -68,6 +90,28 @@ metadata:
   namespace: openshift-config-managed
 data:
   ca-bundle.crt: ""
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundledefinitions/openshift-config-managed-kube-apiserver-aggregator-client-ca/status?fieldManager=ca-bundle-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-definition-controller-openshift-config-managed-kube-apiserver-aggregator-client-ca
+
+apiVersion: pki.openshift.io/v1
+kind: CABundleDefinition
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca
+  resourceVersion: "101"
+status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: ConfigMap openshift-config-managed/kube-apiserver-aggregator-client-ca
+      contains an empty CA bundle in ca-bundle.crt
+    reason: Empty
+    status: "True"
+    type: ConfigMapValid
+  nextCABundleOrdinal: 1
 
 ---------------------------------------
 Content-Type: application/http; msgtype=request

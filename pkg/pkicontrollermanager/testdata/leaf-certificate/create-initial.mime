@@ -55,6 +55,27 @@ data:
 ---------------------------------------
 Content-Type: application/http; msgtype=request
 
+PATCH /apis/pki.openshift.io/v1/leafcertificatedefinitions/openshift-kube-apiserver-aggregator-client/status?fieldManager=leaf-certificate-definition-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-leaf-certificate-definition-controller-openshift-kube-apiserver-aggregator-client
+
+apiVersion: pki.openshift.io/v1
+kind: LeafCertificateDefinition
+metadata:
+  name: openshift-kube-apiserver-aggregator-client
+  resourceVersion: "100"
+status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: Secret openshift-kube-apiserver/aggregator-client contains valid certificate
+      data in tls.crt
+    reason: Valid
+    status: "True"
+    type: SecretValid
+
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
 POST /apis/pki.openshift.io/v1/leafcertificates HTTP/1.1
 Content-Type: application/yaml
 User-Agent: KubeAPIServerPKI-leaf-certificate-definition-controller-openshift-kube-apiserver-aggregator-client

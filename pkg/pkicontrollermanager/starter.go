@@ -422,6 +422,7 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 			pkiInformers.Pki().V1().SigningCertificates(),
 			kubeInformers,
 			input.PKIClient.PkiV1(),
+			input.Clock,
 			input.EventRecorder,
 		)
 		if err != nil {
@@ -443,6 +444,7 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 			pkiInformers.Pki().V1().CABundles(),
 			kubeInformers,
 			input.PKIClient.PkiV1(),
+			input.Clock,
 			input.EventRecorder,
 		)
 		if err != nil {
@@ -464,6 +466,7 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 			pkiInformers.Pki().V1().LeafCertificates(),
 			kubeInformers,
 			input.PKIClient.PkiV1(),
+			input.Clock,
 			input.EventRecorder,
 		)
 		if err != nil {
@@ -480,6 +483,7 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 			kubeInformers.SecretsInformer(),
 			kubeInformers.SecretLister(),
 			input.PKIClient.PkiV1(),
+			input.Clock,
 			input.EventRecorder,
 		)
 		if err != nil {
@@ -497,6 +501,7 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 			kubeInformers.ConfigMapsInformer(),
 			kubeInformers.ConfigMapLister(),
 			input.PKIClient.PkiV1(),
+			input.Clock,
 			input.EventRecorder,
 		)
 		if err != nil {
@@ -515,6 +520,7 @@ func BuildControllers(_ context.Context, input *ControllerInput) (*ControllerSet
 			kubeInformers.SecretsInformer(),
 			kubeInformers.SecretLister(),
 			input.PKIClient.PkiV1(),
+			input.Clock,
 			input.EventRecorder,
 		)
 		if err != nil {

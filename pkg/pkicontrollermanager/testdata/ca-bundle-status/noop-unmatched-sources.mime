@@ -43,4 +43,24 @@ spec:
   - e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
   thumbprint: ceab52e0a1c6faee817d1af8941d94b21dc2cd425280edd1fa5609c60478643f
 
+---------------------------------------
+Content-Type: application/http; msgtype=request
+
+PATCH /apis/pki.openshift.io/v1/cabundles/openshift-config-managed-kube-apiserver-aggregator-client-ca-0/status?fieldManager=ca-bundle-controller&force=true HTTP/1.1
+Content-Type: application/apply-patch+yaml
+User-Agent: KubeAPIServerPKI-ca-bundle-controller
+
+apiVersion: pki.openshift.io/v1
+kind: CABundle
+metadata:
+  name: openshift-config-managed-kube-apiserver-aggregator-client-ca-0
+status:
+  conditions:
+  - lastTransitionTime: "2026-01-01T00:00:00Z"
+    message: '1 of 1 certificate(s) could not be resolved to any declared source:
+      e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4'
+    reason: UnresolvedCertificates
+    status: "False"
+    type: CertificatesResolved
+
 -----------------------------------------

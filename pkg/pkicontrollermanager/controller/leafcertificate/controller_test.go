@@ -100,24 +100,24 @@ func TestVerifyIssuerFromEmbeddedChainAndSigningCertLookup(t *testing.T) {
 		},
 	}
 
-	issuerTP, err := c.verifyIssuer(def, []*x509.Certificate{leafCert, otherCA, caCert})
+	res, err := c.verifyIssuer(def, []*x509.Certificate{leafCert, otherCA, caCert})
 	if err != nil {
 		t.Fatalf("verifyIssuer failed: %v", err)
 	}
-	if issuerTP != caTP {
-		t.Fatalf("got issuer thumbprint %q, want %q", issuerTP, caTP)
+	if !res.verified || res.thumbprint != caTP {
+		t.Fatalf("got verification %+v, want verified thumbprint %q", res, caTP)
 	}
-	if scName := c.resolveSigningCertificateName("signer-def", issuerTP); scName != "signer-def-2" {
+	if scName := c.resolveSigningCertificateName("signer-def", res.thumbprint); scName != "signer-def-2" {
 		t.Fatalf("got signingCertificate %q, want %q", scName, "signer-def-2")
 	}
 
-	// Unrelated chain cert must return empty thumbprint.
-	unknownTP, err := c.verifyIssuer(def, []*x509.Certificate{leafCert, otherCA})
+	// Unrelated chain cert must return unverified.
+	unknownRes, err := c.verifyIssuer(def, []*x509.Certificate{leafCert, otherCA})
 	if err != nil {
 		t.Fatalf("verifyIssuer for unrelated chain failed: %v", err)
 	}
-	if unknownTP != "" {
-		t.Fatalf("expected empty issuer thumbprint for unrelated chain, got %q", unknownTP)
+	if unknownRes.verified || unknownRes.thumbprint != "" {
+		t.Fatalf("expected unverified result for unrelated chain, got %+v", unknownRes)
 	}
 }
 

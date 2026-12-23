@@ -41,6 +41,14 @@ metadata:
     fieldsType: FieldsV1
     fieldsV1:
       f:status:
+        f:conditions:
+          k:{"type":"CertificatesResolved"}:
+            .: {}
+            f:lastTransitionTime: {}
+            f:message: {}
+            f:reason: {}
+            f:status: {}
+            f:type: {}
         f:sources:
           k:{"thumbprint":"e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4"}:
             .: {}
@@ -56,6 +64,12 @@ spec:
   - e6163b30dff9a84802cfd75dd670bf66768ccfaf76f2c91640f0728890b65bf4
   thumbprint: ceab52e0a1c6faee817d1af8941d94b21dc2cd425280edd1fa5609c60478643f
 status:
+  conditions:
+  - lastTransitionTime: "2025-12-31T00:00:00Z"
+    message: all certificates in the CA bundle were resolved to declared sources
+    reason: Resolved
+    status: "True"
+    type: CertificatesResolved
   sources:
   - references:
     - signingCertificate:
