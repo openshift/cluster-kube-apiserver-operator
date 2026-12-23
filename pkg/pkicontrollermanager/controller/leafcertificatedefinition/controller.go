@@ -135,7 +135,7 @@ func extractObject[T any](obj any) (T, bool) {
 	return zero, false
 }
 
-func (c *leafCertificateDefinitionController) sync(ctx context.Context, syncCtx factory.SyncContext) error {
+func (c *leafCertificateDefinitionController) sync(ctx context.Context, _ factory.SyncContext) error {
 	specApplySpec := applypkiv1.LeafCertificateDefinitionSpec().
 		WithSecret(
 			applypkiv1.SecretReference().
@@ -176,7 +176,6 @@ func (c *leafCertificateDefinitionController) sync(ctx context.Context, syncCtx 
 		); err != nil {
 			return fmt.Errorf("failed to apply LeafCertificateDefinition %q: %w", c.defName, err)
 		}
-		syncCtx.Recorder().Eventf("LeafCertificateDefinitionApplied", "Applied LeafCertificateDefinition %q for Secret %s/%s", c.defName, c.spec.Secret.Namespace, c.spec.Secret.Name)
 		return nil
 	}
 
@@ -216,7 +215,6 @@ func (c *leafCertificateDefinitionController) sync(ctx context.Context, syncCtx 
 	if _, err := c.pkiClient.LeafCertificates().Create(ctx, newCert, metav1.CreateOptions{}); err != nil {
 		return ordinal.CreateError(fmt.Errorf("failed to create LeafCertificate %q: %w", newCert.Name, err), newCert.Name, c.defName, c.instanceLister.Get, definitionNameOf)
 	}
-	syncCtx.Recorder().Eventf("LeafCertificateCreated", "Created LeafCertificate %q for Secret %s/%s (thumbprint=%s)", newCert.Name, c.spec.Secret.Namespace, c.spec.Secret.Name, newCert.Spec.Thumbprint)
 	return nil
 }
 

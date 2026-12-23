@@ -236,7 +236,6 @@ func (c *signingCertificateController) sync(ctx context.Context, syncCtx factory
 	); err != nil {
 		return fmt.Errorf("failed to apply status.issuer on SigningCertificate %q: %w", sc.Name, err)
 	}
-	syncCtx.Recorder().Eventf("SigningCertificateStatusApplied", "Applied status.issuer on SigningCertificate %q (issuerThumbprint=%s)", sc.Name, issuerTP)
 	return nil
 }
 

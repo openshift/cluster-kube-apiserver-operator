@@ -278,7 +278,6 @@ func (c *leafCertificateController) sync(ctx context.Context, syncCtx factory.Sy
 	); err != nil {
 		return fmt.Errorf("failed to apply status.issuer on LeafCertificate %q: %w", lc.Name, err)
 	}
-	syncCtx.Recorder().Eventf("LeafCertificateStatusApplied", "Applied status.issuer on LeafCertificate %q (issuerThumbprint=%s)", lc.Name, issuerTP)
 	return nil
 }
 

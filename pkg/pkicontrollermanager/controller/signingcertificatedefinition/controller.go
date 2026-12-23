@@ -135,7 +135,7 @@ func extractObject[T any](obj any) (T, bool) {
 	return zero, false
 }
 
-func (c *signingCertificateDefinitionController) sync(ctx context.Context, syncCtx factory.SyncContext) error {
+func (c *signingCertificateDefinitionController) sync(ctx context.Context, _ factory.SyncContext) error {
 	specApplySpec := applypkiv1.SigningCertificateDefinitionSpec().
 		WithSecret(applypkiv1.SecretReference().
 			WithNamespace(c.spec.Secret.Namespace).
@@ -175,7 +175,6 @@ func (c *signingCertificateDefinitionController) sync(ctx context.Context, syncC
 		); err != nil {
 			return fmt.Errorf("failed to apply SigningCertificateDefinition %q: %w", c.defName, err)
 		}
-		syncCtx.Recorder().Eventf("SigningCertificateDefinitionApplied", "Applied SigningCertificateDefinition %q for Secret %s/%s", c.defName, c.spec.Secret.Namespace, c.spec.Secret.Name)
 		return nil
 	}
 
@@ -215,7 +214,6 @@ func (c *signingCertificateDefinitionController) sync(ctx context.Context, syncC
 	if _, err := c.pkiClient.SigningCertificates().Create(ctx, newCert, metav1.CreateOptions{}); err != nil {
 		return ordinal.CreateError(fmt.Errorf("failed to create SigningCertificate %q: %w", newCert.Name, err), newCert.Name, c.defName, c.instanceLister.Get, definitionNameOf)
 	}
-	syncCtx.Recorder().Eventf("SigningCertificateCreated", "Created SigningCertificate %q for Secret %s/%s (thumbprint=%s)", newCert.Name, c.spec.Secret.Namespace, c.spec.Secret.Name, newCert.Spec.Thumbprint)
 	return nil
 }
 

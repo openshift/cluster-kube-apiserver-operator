@@ -147,7 +147,7 @@ func extractObject[T any](obj any) (T, bool) {
 	return zero, false
 }
 
-func (c *caBundleDefinitionController) sync(ctx context.Context, syncCtx factory.SyncContext) error {
+func (c *caBundleDefinitionController) sync(ctx context.Context, _ factory.SyncContext) error {
 	specApply, err := buildApplyConfiguration(c.defName, c.spec)
 	if err != nil {
 		return fmt.Errorf("failed to build apply configuration for CABundleDefinition %q: %w", c.defName, err)
@@ -178,7 +178,6 @@ func (c *caBundleDefinitionController) sync(ctx context.Context, syncCtx factory
 		); err != nil {
 			return fmt.Errorf("failed to apply CABundleDefinition %q: %w", c.defName, err)
 		}
-		syncCtx.Recorder().Eventf("CABundleDefinitionApplied", "Applied CABundleDefinition %q for ConfigMap %s/%s", c.defName, c.spec.ConfigMap.Namespace, c.spec.ConfigMap.Name)
 		return nil
 	}
 
@@ -218,7 +217,6 @@ func (c *caBundleDefinitionController) sync(ctx context.Context, syncCtx factory
 	if _, err := c.pkiClient.CABundles().Create(ctx, newBundle, metav1.CreateOptions{}); err != nil {
 		return ordinal.CreateError(fmt.Errorf("failed to create CABundle %q: %w", newBundle.Name, err), newBundle.Name, c.defName, c.instanceLister.Get, definitionNameOf)
 	}
-	syncCtx.Recorder().Eventf("CABundleCreated", "Created CABundle %q for ConfigMap %s/%s (thumbprint=%s, certs=%d)", newBundle.Name, c.spec.ConfigMap.Namespace, c.spec.ConfigMap.Name, newBundle.Spec.Thumbprint, len(newBundle.Spec.CertificateThumbprints))
 	return nil
 }
 

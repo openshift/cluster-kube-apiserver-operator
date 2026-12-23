@@ -257,7 +257,6 @@ func (c *caBundleController) sync(ctx context.Context, syncCtx factory.SyncConte
 	); err != nil {
 		return fmt.Errorf("failed to apply status.sources on CABundle %q: %w", bundle.Name, err)
 	}
-	syncCtx.Recorder().Eventf("CABundleStatusApplied", "Applied status.sources on CABundle %q (mapped=%d/%d)", bundle.Name, len(sourceApplyConfigs), len(bundle.Spec.CertificateThumbprints))
 	return nil
 }
 
