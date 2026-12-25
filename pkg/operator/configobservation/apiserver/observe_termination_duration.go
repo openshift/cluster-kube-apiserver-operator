@@ -2,6 +2,7 @@ package apiserver
 
 import (
 	"fmt"
+	"strconv"
 
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -10,6 +11,28 @@ import (
 	"github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/configobservation"
 	"github.com/openshift/library-go/pkg/operator/configobserver"
 	"github.com/openshift/library-go/pkg/operator/events"
+)
+
+const (
+	// SNOShutdownDelayDuration is how long kube-apiserver keeps accepting
+	// requests after SIGTERM when the control plane is a single replica.
+	//
+	// On that topology the apiserver and the controllers share a node and are
+	// signaled together. A 0s delay closes :6443 before those controllers can
+	// release their leader-election leases, so the next process waits out the
+	// full lease (137s for kube-scheduler, 270s for LeaderElectionSNOConfig
+	// consumers) before it can schedule. kube-scheduler attempts the release
+	// in well under a second; 10s covers slower controllers. This is not the
+	// 70s HA delay, which exists so a load balancer can take an instance out
+	// of rotation.
+	SNOShutdownDelayDuration = "10s"
+
+	// SNOGracefulTerminationDurationSeconds is the single-replica
+	// watch-termination budget and the static pod terminationGracePeriodSeconds.
+	// 10s is SNOShutdownDelayDuration, 15s is the previous in-flight allowance
+	// from when the delay was 0, and 5s keeps kubelet from SIGKILL'ing the
+	// process before it exits itself.
+	SNOGracefulTerminationDurationSeconds = 30
 )
 
 var shutdownDelayDurationPath = []string{"apiServerArguments", "shutdown-delay-duration"}
@@ -35,8 +58,9 @@ func ObserveShutdownDelayDuration(genericListers configobserver.Listers, _ event
 
 	switch {
 	case infra.Status.ControlPlaneTopology == configv1.SingleReplicaTopologyMode:
-		// reduce the shutdown delay to 0 to reach the maximum downtime for SNO
-		observedShutdownDelayDuration = "0s"
+		// No load balancer has to converge, but co-located controllers must
+		// still be able to release leader leases. See SNOShutdownDelayDuration.
+		observedShutdownDelayDuration = SNOShutdownDelayDuration
 	case infra.Spec.PlatformSpec.Type == configv1.AWSPlatformType:
 		// AWS has a known issue: https://bugzilla.redhat.com/show_bug.cgi?id=1943804
 		// We need to extend the shutdown-delay-duration so that an NLB has a chance to notice and remove unhealthy instance.
@@ -109,11 +133,9 @@ func ObserveGracefulTerminationDuration(genericListers configobserver.Listers, _
 
 	switch {
 	case infra.Status.ControlPlaneTopology == configv1.SingleReplicaTopologyMode:
-		// reduce termination duration from 135s (default) to 15s to reach the maximum downtime for SNO:
-		// - the shutdown-delay-duration is set to 0s because there is no load-balancer, and no fallback apiserver
-		//   anyway that could benefit from a service network taking out the endpoint gracefully
-		// - additional 15s is for in-flight requests
-		observedGracefulTerminationDuration = "15"
+		// See SNOGracefulTerminationDurationSeconds. The shutdown delay has to
+		// fit inside this budget along with the in-flight request allowance.
+		observedGracefulTerminationDuration = strconv.Itoa(SNOGracefulTerminationDurationSeconds)
 	case infra.Spec.PlatformSpec.Type == configv1.AWSPlatformType:
 		// AWS has a known issue: https://bugzilla.redhat.com/show_bug.cgi?id=1943804
 		// We need to extend the shutdown-delay-duration so that an NLB has a chance to notice and remove unhealthy instance.

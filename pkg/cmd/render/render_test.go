@@ -14,6 +14,7 @@ import (
 	configv1 "github.com/openshift/api/config/v1"
 	"github.com/openshift/api/features"
 	kubecontrolplanev1 "github.com/openshift/api/kubecontrolplane/v1"
+	apiserverconfig "github.com/openshift/cluster-kube-apiserver-operator/pkg/operator/configobservation/apiserver"
 	libgoaudit "github.com/openshift/library-go/pkg/operator/apiserver/audit"
 	"github.com/openshift/library-go/pkg/operator/configobserver/featuregates"
 	genericrenderoptions "github.com/openshift/library-go/pkg/operator/render/options"
@@ -670,7 +671,7 @@ spec:
 				if len(cfg.APIServerArguments["shutdown-delay-duration"]) == 0 {
 					return fmt.Errorf("expected a shutdown-delay-duration argument")
 				}
-				if got, expected := cfg.APIServerArguments["shutdown-delay-duration"][0], "0s"; got != expected {
+				if got, expected := cfg.APIServerArguments["shutdown-delay-duration"][0], apiserverconfig.SNOShutdownDelayDuration; got != expected {
 					return fmt.Errorf("expected shutdown-delay-duration=%q, but found %s", expected, got)
 				}
 				return nil
@@ -679,7 +680,7 @@ spec:
 				if pod.Spec.TerminationGracePeriodSeconds == nil {
 					return fmt.Errorf("expected a spec.terminationGracePeriodSeconds to be set in pod manifest")
 				}
-				if got, expected := *pod.Spec.TerminationGracePeriodSeconds, int64(15); got != expected {
+				if got, expected := *pod.Spec.TerminationGracePeriodSeconds, int64(apiserverconfig.SNOGracefulTerminationDurationSeconds); got != expected {
 					return fmt.Errorf("expected a spec.terminationGracePeriodSeconds to be set in pod manifest")
 				}
 				return nil

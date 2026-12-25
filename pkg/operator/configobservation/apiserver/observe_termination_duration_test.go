@@ -3,6 +3,7 @@ package apiserver
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -53,15 +54,15 @@ func TestObserveWatchTerminationDuration(t *testing.T) {
 
 		// scenario 4
 		{
-			name:                  "sno: gracefulTerminationDuration reduced to 0s",
-			expectedKubeAPIConfig: map[string]interface{}{"gracefulTerminationDuration": "15"},
+			name:                  "sno: gracefulTerminationDuration covers lease-release delay and in-flight requests",
+			expectedKubeAPIConfig: map[string]interface{}{"gracefulTerminationDuration": strconv.Itoa(SNOGracefulTerminationDurationSeconds)},
 			controlPlaneTopology:  configv1.SingleReplicaTopologyMode,
 		},
 
 		// scenario 5
 		{
 			name:                  "sno takes precedence over platform type",
-			expectedKubeAPIConfig: map[string]interface{}{"gracefulTerminationDuration": "15"},
+			expectedKubeAPIConfig: map[string]interface{}{"gracefulTerminationDuration": strconv.Itoa(SNOGracefulTerminationDurationSeconds)},
 			controlPlaneTopology:  configv1.SingleReplicaTopologyMode,
 			platformType:          configv1.AWSPlatformType,
 		},
@@ -156,14 +157,14 @@ func TestObserveShutdownDelayDuration(t *testing.T) {
 
 		// scenario 4
 		{
-			name: "sno: shutdown-delay-duration reduced to 0s",
+			name: "sno: shutdown-delay-duration keeps the apiserver listening for leader lease release",
 			validateKubeAPIConfigFn: func(actualKasConfig kubecontrolplanev1.KubeAPIServerConfig) error {
 				shutdownDurationArgs := actualKasConfig.APIServerArguments["shutdown-delay-duration"]
 				if len(shutdownDurationArgs) != 1 {
 					return fmt.Errorf("expected only one argument under shutdown-delay-duration key, got %d", len(shutdownDurationArgs))
 				}
-				if shutdownDurationArgs[0] != "0s" {
-					return fmt.Errorf("incorrect shutdown-delay-duration value, expected = 0s, got %v", shutdownDurationArgs[0])
+				if shutdownDurationArgs[0] != SNOShutdownDelayDuration {
+					return fmt.Errorf("incorrect shutdown-delay-duration value, expected = %s, got %v", SNOShutdownDelayDuration, shutdownDurationArgs[0])
 				}
 				return nil
 			},
@@ -178,8 +179,8 @@ func TestObserveShutdownDelayDuration(t *testing.T) {
 				if len(shutdownDurationArgs) != 1 {
 					return fmt.Errorf("expected only one argument under shutdown-delay-duration key, got %d", len(shutdownDurationArgs))
 				}
-				if shutdownDurationArgs[0] != "0s" {
-					return fmt.Errorf("incorrect shutdown-delay-duration value, expected = 0s, got %v", shutdownDurationArgs[0])
+				if shutdownDurationArgs[0] != SNOShutdownDelayDuration {
+					return fmt.Errorf("incorrect shutdown-delay-duration value, expected = %s, got %v", SNOShutdownDelayDuration, shutdownDurationArgs[0])
 				}
 				return nil
 			},
