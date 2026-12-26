@@ -286,7 +286,7 @@ func manageKubeAPIServerConfig(ctx context.Context, client coreclientv1.ConfigMa
 
 	// Guarantee the authorization-mode will be present in the base config, regardless of whether the observer is running
 	authModeOverride := map[string]interface{}{}
-	node.AddAuthorizationModes(authModeOverride, false)
+	node.AddAuthorizationModes(authModeOverride)
 	authModeOverrideJSON, err := json.Marshal(authModeOverride)
 	if err != nil {
 		return nil, false, err
