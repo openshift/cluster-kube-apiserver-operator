@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/url"
 	"strconv"
+	"strings"
 
 	"github.com/ghodss/yaml"
 	"github.com/openshift/api/operatorcontrolplane/v1alpha1"
@@ -18,6 +19,7 @@ import (
 	"github.com/openshift/library-go/pkg/operator/events"
 	"github.com/openshift/library-go/pkg/operator/v1helpers"
 	corev1 "k8s.io/api/core/v1"
+	discoveryv1 "k8s.io/api/discovery/v1"
 	apiextensionsclient "k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset"
 	apiextensionsinformers "k8s.io/apiextensions-apiserver/pkg/client/informers/externalversions"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -25,6 +27,7 @@ import (
 	"k8s.io/apimachinery/pkg/labels"
 	"k8s.io/client-go/kubernetes"
 	corev1listers "k8s.io/client-go/listers/core/v1"
+	discoveryv1listers "k8s.io/client-go/listers/discovery/v1"
 )
 
 type KubeAPIServerConnectivityCheckController interface {
@@ -51,7 +54,7 @@ func NewKubeAPIServerConnectivityCheckController(
 			apiextensionsInformers,
 			configInformers,
 			[]factory.Informer{
-				kubeInformersForNamespaces.InformersFor("openshift-apiserver").Core().V1().Endpoints().Informer(),
+				kubeInformersForNamespaces.InformersFor("openshift-apiserver").Discovery().V1().EndpointSlices().Informer(),
 				kubeInformersForNamespaces.InformersFor("openshift-apiserver").Core().V1().Services().Informer(),
 				configInformers.Config().V1().Infrastructures().Informer(),
 			},
@@ -62,7 +65,7 @@ func NewKubeAPIServerConnectivityCheckController(
 	generator := &connectivityCheckTemplateProvider{
 		kubeClient:           kubeClient,
 		operatorClient:       operatorClient,
-		endpointsLister:      kubeInformersForNamespaces.InformersFor("openshift-apiserver").Core().V1().Endpoints().Lister(),
+		endpointSliceLister:  kubeInformersForNamespaces.InformersFor("openshift-apiserver").Discovery().V1().EndpointSlices().Lister(),
 		serviceLister:        kubeInformersForNamespaces.InformersFor("openshift-apiserver").Core().V1().Services().Lister(),
 		nodeLister:           nodeLister,
 		infrastructureLister: configInformers.Config().V1().Infrastructures().Lister(),
@@ -77,7 +80,7 @@ type kubeAPIServerConnectivityCheckController struct {
 type connectivityCheckTemplateProvider struct {
 	kubeClient           kubernetes.Interface
 	operatorClient       v1helpers.OperatorClient
-	endpointsLister      corev1listers.EndpointsLister
+	endpointSliceLister  discoveryv1listers.EndpointSliceLister
 	serviceLister        corev1listers.ServiceLister
 	nodeLister           corev1listers.NodeLister
 	infrastructureLister configv1listers.InfrastructureLister
@@ -169,30 +172,77 @@ func (c *connectivityCheckTemplateProvider) getTemplatesForOpenShiftAPIServerEnd
 	if err != nil {
 		return nil, err
 	}
+	// The check name is derived from the target node, so a node that backs the
+	// service with more than one address (e.g. an IPv4 and an IPv6 address on a
+	// dual-stack cluster) would otherwise produce colliding check names and the
+	// reconciler would keep only one of them. Deduplicate identical targets, and
+	// when a node has multiple distinct addresses disambiguate the name by address
+	// family. Single-address nodes keep their historical name.
+	seen := map[string]bool{}
+	addressesPerNode := map[string]int{}
+	var unique []endpointInfo
 	for _, address := range addresses {
-		targetEndpoint := net.JoinHostPort(address.hostName, address.port)
-		templates = append(templates, connectivitycheckcontroller.NewPodNetworkConnectivityCheckTemplate(targetEndpoint, operatorclient.TargetNamespace, withTarget("openshift-apiserver-endpoint", address.nodeName)))
+		target := net.JoinHostPort(address.hostName, address.port)
+		if seen[target] {
+			continue
+		}
+		seen[target] = true
+		unique = append(unique, address)
+		addressesPerNode[address.nodeName]++
+	}
+
+	for _, address := range unique {
+		name := address.nodeName
+		if addressesPerNode[address.nodeName] > 1 {
+			name = address.nodeName + "-" + addressFamily(address.hostName)
+		}
+		templates = append(templates, connectivitycheckcontroller.NewPodNetworkConnectivityCheckTemplate(
+			net.JoinHostPort(address.hostName, address.port),
+			operatorclient.TargetNamespace,
+			withTarget("openshift-apiserver-endpoint", name),
+		))
 	}
 	return templates, nil
 }
 
 // listAddressesForOpenShiftAPIServerServiceEndpoints returns oas api service endpoints ip
 func (c *connectivityCheckTemplateProvider) listAddressesForOpenShiftAPIServerServiceEndpoints(syncContext factory.SyncContext) ([]endpointInfo, error) {
-	endpoints, err := c.endpointsLister.Endpoints("openshift-apiserver").Get("api")
+	// A Service's EndpointSlices are discovered by listing the slices in the Service's
+	// namespace that carry the kubernetes.io/service-name label. A Service may be backed
+	// by multiple slices (e.g. dual-stack), so all of them are considered.
+	selector := labels.SelectorFromSet(labels.Set{discoveryv1.LabelServiceName: "api"})
+	endpointSlices, err := c.endpointSliceLister.EndpointSlices("openshift-apiserver").List(selector)
 	if err != nil {
 		return nil, err
 	}
-	if len(endpoints.Subsets) == 0 || len(endpoints.Subsets[0].Ports) == 0 {
-		return nil, fmt.Errorf("no openshift-apiserver api endpoints found")
-	}
-	port := strconv.Itoa(int(endpoints.Subsets[0].Ports[0].Port))
 	var results []endpointInfo
-	for _, address := range endpoints.Subsets[0].Addresses {
-		results = append(results, endpointInfo{
-			hostName: address.IP,
-			port:     port,
-			nodeName: *address.NodeName,
-		})
+	foundPort := false
+	for _, endpointSlice := range endpointSlices {
+		if len(endpointSlice.Ports) == 0 || endpointSlice.Ports[0].Port == nil {
+			continue
+		}
+		foundPort = true
+		port := strconv.Itoa(int(*endpointSlice.Ports[0].Port))
+		for _, endpoint := range endpointSlice.Endpoints {
+			// Preserve the previous behavior of only considering ready addresses.
+			// Per the EndpointSlice convention, a nil Ready condition is treated as ready.
+			if endpoint.Conditions.Ready != nil && !*endpoint.Conditions.Ready {
+				continue
+			}
+			if endpoint.NodeName == nil {
+				continue
+			}
+			for _, address := range endpoint.Addresses {
+				results = append(results, endpointInfo{
+					hostName: address,
+					port:     port,
+					nodeName: *endpoint.NodeName,
+				})
+			}
+		}
+	}
+	if !foundPort {
+		return nil, fmt.Errorf("no openshift-apiserver api endpoints found")
 	}
 	return results, nil
 }
@@ -299,4 +349,15 @@ type endpointInfo struct {
 
 func withTarget(label, nodeName string) func(check *v1alpha1.PodNetworkConnectivityCheck) {
 	return connectivitycheckcontroller.WithTarget(label + "-" + nodeName)
+}
+
+// addressFamily returns a DNS-1123-safe token identifying the IP family of host.
+// It is used to disambiguate connectivity-check names when a single node backs the
+// service with addresses in more than one family (dual-stack). A raw address cannot
+// be embedded in the name because IPv6 literals contain ':'.
+func addressFamily(host string) string {
+	if strings.Contains(host, ":") {
+		return "ipv6"
+	}
+	return "ipv4"
 }
